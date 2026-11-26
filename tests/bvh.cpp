@@ -1,5 +1,6 @@
 #include <amal/trees/bvh.hpp>
 #include <cassert>
+#include <array>
 #include <vector>
 
 void test_bvh()
@@ -7,27 +8,18 @@ void test_bvh()
     amal::bvh tree;
     amal::bvh::primitive_list primitives;
     auto box = [](float x) { return amal::bvh_bounds{{x, 0.f, 0.f}, {x + 1.f, 1.f, 1.f}}; };
+    const auto coarse = box(-4.f);
+    tree.set_root_bounds(coarse);
+    assert(tree.bounds()->min == coarse.min && tree.bounds()->max == coarse.max);
+    tree.query([](const auto &) { return true; }, [](auto) { assert(false); });
     for (std::uint32_t i = 0; i < 153; ++i) primitives.push_back({box(float((i * 31) % 17)), i * 3 + 5});
     auto check = [&] {
-        const auto nodes = tree.nodes();
-        const auto leaves = tree.primitives();
-        if (!nodes.empty()) assert(nodes.front().end == nodes.size());
-        for (size_t i = 0; i < nodes.size(); ++i)
+        assert((tree.bounds() == nullptr) == primitives.empty());
+        if (const auto *root = tree.bounds())
         {
-            const auto &node = nodes[i];
-            assert(node.end > i && node.end <= nodes.size());
-            assert(node.min[3] == 0.f && node.max[3] == 0.f);
-            if (node.count)
-            {
-                assert(node.end == i + 1 && node.first + node.count <= leaves.size());
-                for (size_t j = node.first; j < node.first + node.count; ++j)
-                    for (int axis = 0; axis < 3; ++axis)
-                        assert(node.min[axis] <= static_cast<float>(leaves[j].bounds.min[axis]) &&
-                               node.max[axis] >= static_cast<float>(leaves[j].bounds.max[axis]));
-            }
-            else
-                assert(node.right > i + 1 && node.right < node.end && nodes[i + 1].end == node.right &&
-                       nodes[node.right].end == node.end);
+            auto expected = primitives.front().bounds;
+            for (const auto &p : primitives) expected.include(p.bounds);
+            assert(expected.min == root->min && expected.max == root->max);
         }
         for (int x = -2; x < 35; ++x)
         {
@@ -39,15 +31,71 @@ void test_bvh()
                 if (intersects(p.bounds)) expected.push_back(p.id);
             tree.query(intersects, [&](std::uint32_t id) { actual.push_back(id); });
             std::sort(actual.begin(), actual.end());
+            std::sort(expected.begin(), expected.end());
             assert(actual == expected);
         }
     };
     [[maybe_unused]] const bool built = tree.build(primitives);
     assert(built);
     check();
+    tree.set_root_bounds(coarse);
+    tree.refit_root();
+    check();
     for (auto &p : primitives)
         if (p.id % 2 == 0) p.bounds = box(float(32 - p.bounds.min.x));
     tree.refit([&](std::uint32_t id) { return primitives[(id - 5) / 3].bounds; });
+    check();
+    const std::array<std::uint32_t, 3> slots{0, 18, 152};
+    size_t reads = 0;
+    tree.refit(slots, [&](std::uint32_t id) {
+        ++reads;
+        auto &p = primitives[(id - 5) / 3];
+        p.bounds = box(33.f);
+        return p.bounds;
+    });
+    assert(reads == slots.size());
+    check();
+
+    // Identical root extents, but leaves that once held neighbors now span the scene.
+    for (size_t i = 0; i < primitives.size(); ++i) primitives[i].bounds = box(float(i));
+    const bool rebuilt = tree.build(primitives);
+    assert(rebuilt);
+
+    tree.refit([&](std::uint32_t id) {
+        const size_t i = (id - 5) / 3;
+        return primitives[i].bounds = box(float(i * 43 % primitives.size()));
+    });
+
+    check();
+    // Delete through empty leaves and insert beyond leaf capacity, retaining older handles.
+    std::vector<std::uint32_t> handles(primitives.size());
+    std::iota(handles.begin(), handles.end(), 0u);
+    for (size_t i = handles.size(); i-- > 0;)
+        if (i % 3 != 0)
+        {
+            tree.erase(handles[i]);
+            handles.erase(handles.begin() + i);
+            primitives.erase(primitives.begin() + i);
+        }
+    check();
+    for (std::uint32_t i = 0; i < 600; ++i)
+    {
+        primitives.push_back({box(float(i % 32)), 2000 + i});
+        handles.push_back(tree.insert(primitives.back()));
+        assert(handles.back() != amal::bvh::invalid);
+    }
+    for (size_t i = 0; i < handles.size(); ++i) assert(tree.at(handles[i]).id == primitives[i].id);
+    check();
+    while (!handles.empty())
+    {
+        tree.erase(handles.back());
+        handles.pop_back();
+    }
+    primitives.clear();
+    check();
+    primitives.push_back({box(4), 76});
+    const auto slot = tree.insert(primitives.front());
+    assert(tree.at(slot).id == 76);
     check();
     primitives.clear();
     [[maybe_unused]] const bool cleared = tree.build(primitives);
