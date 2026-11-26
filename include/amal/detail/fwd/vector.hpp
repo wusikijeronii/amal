@@ -3,7 +3,7 @@
 #include "../type_info.hpp"
 
 #if defined(AMAL_FORCE_HALF_PRECISION)
-    #include "half.hpp"
+    #include "../../half.hpp"
 #endif
 
 namespace amal

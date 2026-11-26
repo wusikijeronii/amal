@@ -93,13 +93,12 @@ namespace amal
     AMAL_SIMD_TYPE_BUILD(3, T, V);       \
     AMAL_SIMD_TYPE_BUILD(4, T, V);
 
-#if defined(__SSE2__)
+#ifdef AMAL_SIMD_ENABLE
         AMAL_SIMD_TYPE_BUILD_GROUP(float, __m128_u);
         AMAL_SIMD_TYPE_BUILD_GROUP(int, __v4si_u);
-#endif
-
-#if defined(__AVX__)
+    #if defined(__AVX__)
         AMAL_SIMD_TYPE_BUILD_GROUP(double, __m256d_u);
+    #endif
 #endif
 
         template <typename V>

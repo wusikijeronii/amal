@@ -26,11 +26,7 @@ target_include_directories(${PROJECT_NAME}
 
 add_dependencies(${PROJECT_NAME} amal_generated_headers)
 
-option(AMAL_INTEGRATE_ACUL "Integrate acul" ON)
-if(AMAL_INTEGRATE_ACUL)
-    target_compile_definitions(${PROJECT_NAME} INTERFACE AMAL_INTEGRATE_ACUL)
-    target_link_libraries(${PROJECT_NAME} INTERFACE acul)
-endif()
+target_link_libraries(${PROJECT_NAME} INTERFACE acul)
 
 if(BUILD_TESTS)
     enable_testing()

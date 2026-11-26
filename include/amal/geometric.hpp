@@ -12,11 +12,13 @@
 
 namespace amal
 {
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_TYPE_SIMD(AMAL_NVEC(N), T) dot(AMAL_NVEC(N) const &v1, AMAL_NVEC(N) const &v2)
     {
         return detail::extract_scalar(detail::dot(v1.s, v2.s));
     }
+#endif
 
     template <typename T, bool aligned>
     inline constexpr AMAL_TYPE_NOSIMD(AMAL_NVEC(2), T) dot(AMAL_NVEC(2) const &v1, AMAL_NVEC(2) const &v2)
@@ -77,11 +79,13 @@ namespace amal
         return v1.x * v2.y - v1.y * v2.x;
     }
 
+#ifdef AMAL_SIMD_ENABLE
     template <typename T, bool aligned>
     inline AMAL_TYPE_SIMD(AMAL_NVEC(3), AMAL_NVEC(3)) cross(AMAL_NVEC(3) const &v1, AMAL_NVEC(3) const &v2)
     {
         return AMAL_NVEC(3)(detail::cross(v1.s, v2.s));
     }
+#endif
 
     template <typename T, bool aligned>
     inline AMAL_TYPE_NOSIMD(AMAL_NVEC(3), AMAL_NVEC(3)) cross(AMAL_NVEC(3) const &v1, AMAL_NVEC(3) const &v2)

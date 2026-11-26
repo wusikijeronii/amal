@@ -8,6 +8,7 @@
 
 namespace amal
 {
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_TYPE_SIMD(AMAL_BVEC, AMAL_BVEC) less_than(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
     {
@@ -19,6 +20,7 @@ namespace amal
         else
             return AMAL_BVEC(mask[0] != 0, mask[1] != 0);
     }
+#endif
 
     template <length_t N, typename T, bool aligned>
     inline constexpr AMAL_TYPE_NOSIMD(AMAL_BVEC, AMAL_BVEC) less_than(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
@@ -28,6 +30,7 @@ namespace amal
         return r;
     }
 
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_TYPE_SIMD(AMAL_BVEC, AMAL_BVEC) less_than_equal(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
     {
@@ -39,6 +42,7 @@ namespace amal
         else
             return AMAL_BVEC(mask[0] != 0, mask[1] != 0);
     }
+#endif
 
     template <length_t N, typename T, bool aligned>
     inline constexpr AMAL_TYPE_NOSIMD(AMAL_BVEC, AMAL_BVEC)
@@ -49,6 +53,7 @@ namespace amal
         return r;
     }
 
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_TYPE_SIMD(AMAL_BVEC, AMAL_BVEC) greater_than(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
     {
@@ -60,6 +65,7 @@ namespace amal
         else
             return AMAL_BVEC(mask[0] != 0, mask[1] != 0);
     }
+#endif
 
     template <length_t N, typename T, bool aligned>
     inline constexpr AMAL_TYPE_NOSIMD(AMAL_BVEC, AMAL_BVEC) greater_than(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
@@ -69,6 +75,7 @@ namespace amal
         return r;
     }
 
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_TYPE_SIMD(AMAL_BVEC, AMAL_BVEC) greater_thanEqual(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
     {
@@ -80,6 +87,7 @@ namespace amal
         else
             return AMAL_BVEC(mask[0] != 0, mask[1] != 0);
     }
+#endif
 
     template <length_t N, typename T, bool aligned>
     inline constexpr AMAL_TYPE_NOSIMD(AMAL_BVEC, AMAL_BVEC)
@@ -90,6 +98,7 @@ namespace amal
         return r;
     }
 
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_TYPE_SIMD(AMAL_BVEC, AMAL_BVEC) equal(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
     {
@@ -101,6 +110,7 @@ namespace amal
         else
             return AMAL_BVEC(mask[0] != 0, mask[1] != 0);
     }
+#endif
 
     template <length_t N, typename T, bool aligned>
     inline constexpr AMAL_TYPE_NOSIMD(AMAL_BVEC, AMAL_BVEC) equal(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
@@ -110,6 +120,7 @@ namespace amal
         return r;
     }
 
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_TYPE_SIMD(AMAL_BVEC, AMAL_BVEC) not_equal(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
     {
@@ -121,6 +132,7 @@ namespace amal
         else
             return AMAL_BVEC(mask[0] != 0, mask[1] != 0);
     }
+#endif
 
     template <length_t N, typename T, bool aligned>
     inline constexpr AMAL_TYPE_NOSIMD(AMAL_BVEC, AMAL_BVEC) not_equal(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)

@@ -70,7 +70,6 @@ namespace amal
     using mat2x3 = mat2x3_aligned;
     using mat3x2 = mat3x2_aligned;
     using mat3x3 = mat3x3_aligned;
-    using mat3x4 = mat3x4_aligned;
     using mat4x2 = mat4x2_aligned;
     using mat4x3 = mat4x3_aligned;
 #else

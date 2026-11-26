@@ -185,11 +185,13 @@ namespace amal
     }
 
     using std::fma;
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD fma(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y, AMAL_VEC_SELF const &z)
     {
         return AMAL_VEC_SELF(detail::fma(x.s, y.s, z.s));
     }
+#endif
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD fma(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y, AMAL_VEC_SELF const &z)
@@ -207,29 +209,37 @@ namespace amal
 #endif
     }
 
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD splat_x(AMAL_VEC_SELF const &v)
     {
         return AMAL_VEC_SELF(detail::splat<0>(v.s));
     }
+#endif
 
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD splat_y(AMAL_VEC_SELF const &v)
     {
         return AMAL_VEC_SELF(detail::splat<1>(v.s));
     }
+#endif
 
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD splat_z(AMAL_VEC_SELF const &v)
     {
         return AMAL_VEC_SELF(detail::splat<2>(v.s));
     }
+#endif
 
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD splat_w(AMAL_VEC_SELF const &v)
     {
         return AMAL_VEC_SELF(detail::splat<3>(v.s));
     }
+#endif
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD splat_x(AMAL_VEC_SELF const &v)

@@ -102,12 +102,14 @@ namespace amal
     }
 
     using std::exp;
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD exp(AMAL_VEC_SELF const &v)
     {
         if constexpr (is_floating_point_v<T>) return AMAL_VEC_SELF(detail::exp(v.s));
         else return detail::create_by_call(v, static_cast<T (*)(T)>(std::exp));
     }
+#endif
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD exp(AMAL_VEC_SELF const &v)
@@ -116,12 +118,14 @@ namespace amal
     }
 
     using std::exp2;
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD exp2(AMAL_VEC_SELF const &v)
     {
         if constexpr (is_floating_point_v<T>) return AMAL_VEC_SELF(detail::exp2(v.s));
         else return detail::create_by_call(v, static_cast<T (*)(T)>(std::exp2));
     }
+#endif
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD exp2(AMAL_VEC_SELF const &v)
@@ -130,12 +134,14 @@ namespace amal
     }
 
     using std::log;
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD log(AMAL_VEC_SELF const &v)
     {
         if constexpr (is_floating_point_v<T>) return AMAL_VEC_SELF(detail::log(v.s));
         else return detail::create_by_call(v, static_cast<T (*)(T)>(std::log));
     }
+#endif
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD log(AMAL_VEC_SELF const &v)
@@ -144,12 +150,14 @@ namespace amal
     }
 
     using std::log2;
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD log2(AMAL_VEC_SELF const &v)
     {
         if constexpr (is_floating_point_v<T>) return AMAL_VEC_SELF(detail::log2(v.s));
         else return detail::create_by_call(v, static_cast<T (*)(T)>(std::log2));
     }
+#endif
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD log2(AMAL_VEC_SELF const &v)
@@ -158,12 +166,14 @@ namespace amal
     }
 
     using std::log10;
+#ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD log10(AMAL_VEC_SELF const &v)
     {
         if constexpr (is_floating_point_v<T>) return AMAL_VEC_SELF(detail::log10(v.s));
         else return detail::create_by_call(v, static_cast<T (*)(T)>(std::log10));
     }
+#endif
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD log10(AMAL_VEC_SELF const &v)
