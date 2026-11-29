@@ -46,7 +46,7 @@ namespace amal
         constexpr vec &operator=(vec &&) noexcept = default;
 
         template <typename V,
-            std::enable_if_t<std::is_same<V, typename simd_type::value_type>::value && detail::is_simd_enabled_v<V>, int> = 0>
+            acul::enable_if_t<acul::is_same<V, typename simd_type::value_type>::value && detail::is_simd_enabled_v<V>, int> = 0>
         constexpr explicit vec(V simd) noexcept : s(simd) {}
 
         template <length_t L, AMAL_CONSTRUCT_SIMD>
@@ -74,7 +74,7 @@ namespace amal
             constexpr bool L_SIMD     = !__is_same(typename vec::simd_type::value_type, detail::simd_disabled);
             constexpr bool R_SIMD     = !__is_same(typename AMAL_VEC(M, U, A)::simd_type::value_type, detail::simd_disabled);
 
-            if constexpr (L_SIMD && R_SIMD && std::is_same_v<T, U>)
+            if constexpr (L_SIMD && R_SIMD && acul::is_same_v<T, U>)
                 this->s = rhs.s;
             else
             {

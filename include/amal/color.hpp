@@ -1,5 +1,7 @@
 #pragma once
 
+#include <acul/type_traits.hpp>
+#include <acul/math.hpp>
 #include "common.hpp"
 #include "exponential.hpp"
 
@@ -12,7 +14,7 @@ namespace amal
     }
 
     template <typename T>
-    inline constexpr std::enable_if_t<is_floating_point_v<T>, T> hue_to_rgb(T p, T q, T t)
+    inline constexpr acul::enable_if_t<is_floating_point_v<T>, T> hue_to_rgb(T p, T q, T t)
     {
         if (t < static_cast<T>(0)) t += static_cast<T>(1);
         if (t > static_cast<T>(1)) t -= static_cast<T>(1);
@@ -24,7 +26,7 @@ namespace amal
     }
 
     template <typename T>
-    inline constexpr std::enable_if_t<is_floating_point_v<T>, vec<3, T, true>> hsl_to_rgb(T hue_deg, T s, T l)
+    inline constexpr acul::enable_if_t<is_floating_point_v<T>, vec<3, T, true>> hsl_to_rgb(T hue_deg, T s, T l)
     {
         const T h = hue_deg / static_cast<T>(360);
         if (s <= static_cast<T>(0)) return {l, l, l};
@@ -36,7 +38,7 @@ namespace amal
     }
 
     template <typename T>
-    inline constexpr std::enable_if_t<is_floating_point_v<T>, vec<4, T, true>> hsl_to_rgba(T hue_deg, T s, T l,
+    inline constexpr acul::enable_if_t<is_floating_point_v<T>, vec<4, T, true>> hsl_to_rgba(T hue_deg, T s, T l,
                                                                                            T alpha = static_cast<T>(1))
     {
         const vec<3, T, true> rgb = hsl_to_rgb(hue_deg, s, l);
@@ -44,7 +46,7 @@ namespace amal
     }
 
     template <typename T>
-    inline constexpr std::enable_if_t<is_floating_point_v<T>, vec<3, T, true>> rgb_to_hsl(T r, T g, T b)
+    inline constexpr acul::enable_if_t<is_floating_point_v<T>, vec<3, T, true>> rgb_to_hsl(T r, T g, T b)
     {
         const T max_c = max(max(r, g), b);
         const T min_c = min(min(r, g), b);
@@ -65,35 +67,35 @@ namespace amal
     }
 
     template <typename T, bool aligned>
-    inline constexpr std::enable_if_t<is_floating_point_v<T>, vec<3, T, true>> rgb_to_hsl(
+    inline constexpr acul::enable_if_t<is_floating_point_v<T>, vec<3, T, true>> rgb_to_hsl(
         const vec<3, T, aligned> &color)
     {
         return rgb_to_hsl(color.x, color.y, color.z);
     }
 
     template <typename T, bool aligned>
-    inline constexpr std::enable_if_t<is_floating_point_v<T>, vec<3, T, true>> rgba_to_hsl(
+    inline constexpr acul::enable_if_t<is_floating_point_v<T>, vec<3, T, true>> rgba_to_hsl(
         const vec<4, T, aligned> &color)
     {
         return rgb_to_hsl(color.x, color.y, color.z);
     }
 
     template <typename T>
-    inline constexpr std::enable_if_t<is_floating_point_v<T>, T> srgb_to_linear(T c)
+    inline constexpr acul::enable_if_t<is_floating_point_v<T>, T> srgb_to_linear(T c)
     {
         if (c <= static_cast<T>(0.04045)) return c / static_cast<T>(12.92);
         const T base = (c + static_cast<T>(0.055)) / static_cast<T>(1.055);
         if consteval
         {
 #if defined(__cpp_lib_constexpr_cmath) && (__cpp_lib_constexpr_cmath >= 202306L)
-            return static_cast<T>(std::pow(static_cast<double>(base), 2.4));
+            return static_cast<T>(acul::math::pow(static_cast<double>(base), 2.4));
 #else
             return detail::cx_pow(base, static_cast<T>(2.4));
 #endif
         }
         else
         {
-            return static_cast<T>(std::pow(static_cast<double>(base), 2.4));
+            return static_cast<T>(acul::math::pow(static_cast<double>(base), 2.4));
         }
     }
 
@@ -127,13 +129,13 @@ namespace amal
     }
 
     template <typename T>
-    inline constexpr std::enable_if_t<is_floating_point_v<T>, T> srgb8_to_linear(T c)
+    inline constexpr acul::enable_if_t<is_floating_point_v<T>, T> srgb8_to_linear(T c)
     {
         return srgb_to_linear(c / static_cast<T>(255));
     }
 
     template <typename T>
-    inline constexpr std::enable_if_t<std::is_integral_v<T>, float> srgb8_to_linear(T c)
+    inline constexpr acul::enable_if_t<acul::is_integral_v<T>, float> srgb8_to_linear(T c)
     {
         return srgb_to_linear(static_cast<float>(c) / 255.0f);
     }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/type_traits.hpp>
 #include "../type_info.hpp"
 
 #if defined(AMAL_FORCE_HALF_PRECISION)
@@ -86,12 +87,12 @@ namespace amal
     using mat4 = mat4x4;
 
     template <typename T>
-    struct is_matrix : std::false_type
+    struct is_matrix : acul::false_type
     {
     };
 
     template <length_t C, length_t R, typename T, bool aligned>
-    struct is_matrix<mat<C, R, T, aligned>> : std::true_type
+    struct is_matrix<mat<C, R, T, aligned>> : acul::true_type
     {
     };
 
@@ -116,7 +117,7 @@ namespace amal
     } // namespace detail
 
 #define AMAL_MAT_MUL_SIMD \
-    std::enable_if_t<detail::is_matrix_multiply_simdable<C1, R1, C2, R2, T, aligned>, AMAL_NMAT(C2, R1)>
+    acul::enable_if_t<detail::is_matrix_multiply_simdable<C1, R1, C2, R2, T, aligned>, AMAL_NMAT(C2, R1)>
 #define AMAL_NMAT_MUL_NOSIMD(C1, R1, C2, R2) \
-    std::enable_if_t<!detail::is_matrix_multiply_simdable<C1, R1, C2, R2, T, aligned>, AMAL_NMAT(C2, R1)>
+    acul::enable_if_t<!detail::is_matrix_multiply_simdable<C1, R1, C2, R2, T, aligned>, AMAL_NMAT(C2, R1)>
 } // namespace amal

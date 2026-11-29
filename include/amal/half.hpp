@@ -1,5 +1,8 @@
 #pragma once
 
+#include <acul/limits.hpp>
+#include <acul/type_traits.hpp>
+#include <acul/math.hpp>
 #include "detail/half.hpp"
 
 namespace amal
@@ -14,7 +17,7 @@ namespace amal
 
         template <
             class T,
-            std::enable_if_t<std::is_arithmetic_v<T> && !std::is_same_v<std::remove_cv_t<T>, detail::uint16>, int> = 0>
+            acul::enable_if_t<acul::is_arithmetic_v<T> && !acul::is_same_v<acul::remove_cv_t<T>, detail::uint16>, int> = 0>
         constexpr half(T v) noexcept : data(static_cast<detail::uint16>(detail::float_to_half(static_cast<float>(v))))
         {
         }
@@ -114,26 +117,26 @@ namespace amal
 
     inline constexpr half operator+(half x, half y) { return half(static_cast<float>(x) + static_cast<float>(y)); }
 
-    template <typename T, typename = typename std::enable_if<std::is_arithmetic<T>::value>::type>
+    template <typename T, typename = typename acul::enable_if<acul::is_arithmetic<T>::value>::type>
     inline constexpr float operator+(half x, T y)
     {
         return static_cast<float>(x) + y;
     }
 
-    template <typename T, typename = typename std::enable_if<std::is_arithmetic<T>::value>::type>
+    template <typename T, typename = typename acul::enable_if<acul::is_arithmetic<T>::value>::type>
     inline constexpr float operator+(T x, half y)
     {
         return x + static_cast<float>(y);
     }
 
     inline constexpr half operator-(half x, half y) { return half(static_cast<float>(x) - static_cast<float>(y)); }
-    template <typename T, typename = typename std::enable_if<std::is_arithmetic<T>::value>::type>
+    template <typename T, typename = typename acul::enable_if<acul::is_arithmetic<T>::value>::type>
     inline constexpr float operator-(half x, T y)
     {
         return static_cast<float>(x) - y;
     }
 
-    template <typename T, typename = typename std::enable_if<std::is_arithmetic<T>::value>::type>
+    template <typename T, typename = typename acul::enable_if<acul::is_arithmetic<T>::value>::type>
     inline constexpr float operator-(T x, half y)
     {
         return x - static_cast<float>(y);
@@ -141,13 +144,13 @@ namespace amal
 
     inline constexpr half operator*(half x, half y) { return half(static_cast<float>(x) * static_cast<float>(y)); }
 
-    template <typename T, typename = typename std::enable_if<std::is_arithmetic<T>::value>::type>
+    template <typename T, typename = typename acul::enable_if<acul::is_arithmetic<T>::value>::type>
     inline constexpr float operator*(half x, T y)
     {
         return static_cast<float>(x) * y;
     }
 
-    template <typename T, typename = typename std::enable_if<std::is_arithmetic<T>::value>::type>
+    template <typename T, typename = typename acul::enable_if<acul::is_arithmetic<T>::value>::type>
     inline constexpr float operator*(T x, half y)
     {
         return x * static_cast<float>(y);
@@ -155,13 +158,13 @@ namespace amal
 
     inline constexpr half operator/(half x, half y) { return half(static_cast<float>(x) / static_cast<float>(y)); }
 
-    template <typename T, typename = typename std::enable_if<std::is_arithmetic<T>::value>::type>
+    template <typename T, typename = typename acul::enable_if<acul::is_arithmetic<T>::value>::type>
     inline constexpr float operator/(half x, T y)
     {
         return static_cast<float>(x) / y;
     }
 
-    template <typename T, typename = typename std::enable_if<std::is_arithmetic<T>::value>::type>
+    template <typename T, typename = typename acul::enable_if<acul::is_arithmetic<T>::value>::type>
     inline constexpr float operator/(T x, half y)
     {
         return x / static_cast<float>(y);
@@ -183,38 +186,38 @@ namespace amal
         return half(static_cast<detail::uint16>(sign | detail::mod<false, false>(absx, absy)));
     }
 
-    inline constexpr half exp(half arg) { return half(std::exp(static_cast<float>(arg))); }
-    inline constexpr half exp2(half arg) { return half(std::exp2(static_cast<float>(arg))); }
-    inline constexpr half expm1(half arg) { return half(std::expm1(static_cast<float>(arg))); }
-    inline constexpr half log(half arg) { return half(std::log(static_cast<float>(arg))); }
-    inline constexpr half log2(half arg) { return half(std::log2(static_cast<float>(arg))); }
-    inline constexpr half log10(half arg) { return half(std::log10(static_cast<float>(arg))); }
-    inline constexpr half log1p(half arg) { return half(std::log1p(static_cast<float>(arg))); }
-    inline constexpr half sqrt(half arg) { return half(std::sqrt(static_cast<float>(arg))); }
-    inline constexpr half cbrt(half arg) { return half(std::cbrt(static_cast<float>(arg))); }
-    inline constexpr half pow(half x, half y) { return half(std::pow(static_cast<float>(x), static_cast<float>(y))); }
-    inline constexpr half sin(half arg) { return half(std::sin(static_cast<float>(arg))); }
-    inline constexpr half cos(half arg) { return half(std::cos(static_cast<float>(arg))); }
-    inline constexpr half tan(half arg) { return half(std::tan(static_cast<float>(arg))); }
-    inline constexpr half asin(half arg) { return half(std::asin(static_cast<float>(arg))); }
-    inline constexpr half acos(half arg) { return half(std::acos(static_cast<float>(arg))); }
-    inline constexpr half atan(half arg) { return half(std::atan(static_cast<float>(arg))); }
+    inline constexpr half exp(half arg) { return half(acul::math::exp(static_cast<float>(arg))); }
+    inline constexpr half exp2(half arg) { return half(acul::math::exp2(static_cast<float>(arg))); }
+    inline constexpr half expm1(half arg) { return half(acul::math::expm1(static_cast<float>(arg))); }
+    inline constexpr half log(half arg) { return half(acul::math::log(static_cast<float>(arg))); }
+    inline constexpr half log2(half arg) { return half(acul::math::log2(static_cast<float>(arg))); }
+    inline constexpr half log10(half arg) { return half(acul::math::log10(static_cast<float>(arg))); }
+    inline constexpr half log1p(half arg) { return half(acul::math::log1p(static_cast<float>(arg))); }
+    inline constexpr half sqrt(half arg) { return half(acul::math::sqrt(static_cast<float>(arg))); }
+    inline constexpr half cbrt(half arg) { return half(acul::math::cbrt(static_cast<float>(arg))); }
+    inline constexpr half pow(half x, half y) { return half(acul::math::pow(static_cast<float>(x), static_cast<float>(y))); }
+    inline constexpr half sin(half arg) { return half(acul::math::sin(static_cast<float>(arg))); }
+    inline constexpr half cos(half arg) { return half(acul::math::cos(static_cast<float>(arg))); }
+    inline constexpr half tan(half arg) { return half(acul::math::tan(static_cast<float>(arg))); }
+    inline constexpr half asin(half arg) { return half(acul::math::asin(static_cast<float>(arg))); }
+    inline constexpr half acos(half arg) { return half(acul::math::acos(static_cast<float>(arg))); }
+    inline constexpr half atan(half arg) { return half(acul::math::atan(static_cast<float>(arg))); }
     inline constexpr half atan2(half y, half x)
     {
-        return half(std::atan2(static_cast<float>(y), static_cast<float>(x)));
+        return half(acul::math::atan2(static_cast<float>(y), static_cast<float>(x)));
     }
-    inline constexpr half sinh(half arg) { return half(std::sinh(static_cast<float>(arg))); }
-    inline constexpr half cosh(half arg) { return half(std::cosh(static_cast<float>(arg))); }
-    inline constexpr half tanh(half arg) { return half(std::tanh(static_cast<float>(arg))); }
-    inline constexpr half asinh(half arg) { return half(std::asinh(static_cast<float>(arg))); }
-    inline constexpr half acosh(half arg) { return half(std::acosh(static_cast<float>(arg))); }
-    inline constexpr half atanh(half arg) { return half(std::atanh(static_cast<float>(arg))); }
-    inline constexpr half floor(half arg) { return half(std::floor(static_cast<float>(arg))); }
-    inline constexpr half ceil(half arg) { return half(std::ceil(static_cast<float>(arg))); }
-    inline constexpr half trunc(half arg) { return half(std::trunc(static_cast<float>(arg))); }
-    inline constexpr half round(half arg) { return half(std::round(static_cast<float>(arg))); }
-    inline constexpr half lgamma(half arg) { return half(std::lgamma(static_cast<float>(arg))); }
-    inline constexpr half tgamma(half arg) { return half(std::tgamma(static_cast<float>(arg))); }
+    inline constexpr half sinh(half arg) { return half(acul::math::sinh(static_cast<float>(arg))); }
+    inline constexpr half cosh(half arg) { return half(acul::math::cosh(static_cast<float>(arg))); }
+    inline constexpr half tanh(half arg) { return half(acul::math::tanh(static_cast<float>(arg))); }
+    inline constexpr half asinh(half arg) { return half(acul::math::asinh(static_cast<float>(arg))); }
+    inline constexpr half acosh(half arg) { return half(acul::math::acosh(static_cast<float>(arg))); }
+    inline constexpr half atanh(half arg) { return half(acul::math::atanh(static_cast<float>(arg))); }
+    inline constexpr half floor(half arg) { return half(acul::math::floor(static_cast<float>(arg))); }
+    inline constexpr half ceil(half arg) { return half(acul::math::ceil(static_cast<float>(arg))); }
+    inline constexpr half trunc(half arg) { return half(acul::math::trunc(static_cast<float>(arg))); }
+    inline constexpr half round(half arg) { return half(acul::math::round(static_cast<float>(arg))); }
+    inline constexpr half lgamma(half arg) { return half(acul::math::lgamma(static_cast<float>(arg))); }
+    inline constexpr half tgamma(half arg) { return half(acul::math::tgamma(static_cast<float>(arg))); }
 
     inline constexpr bool isfinite(half arg) { return (arg.data & 0x7C00) != 0x7C00; }
     inline constexpr bool isinf(half arg) { return (arg.data & 0x7FFF) == 0x7C00; }
@@ -289,7 +292,7 @@ namespace std
         static constexpr bool has_denorm_loss = false;
         static constexpr bool traps = false;
         static constexpr bool tinyness_before = false;
-        static constexpr float_round_style round_style = std::float_round_style::round_to_nearest;
+        static constexpr float_round_style round_style = acul::float_round_style::round_to_nearest;
         static constexpr int digits = 11;
         static constexpr int digits10 = 3;
         static constexpr int max_digits10 = 5;

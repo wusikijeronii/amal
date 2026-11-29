@@ -60,7 +60,7 @@ namespace amal
         {%- endfor %}
                 ): data{ {%- for j in range(C) %} c{{ j }}{{ "," if not loop.last }}{%- endfor %} } {}
 
-        template <typename V, std::enable_if_t<std::is_same_v<V, typename simd_type::value_type> &&
+        template <typename V, acul::enable_if_t<acul::is_same_v<V, typename simd_type::value_type> &&
                 detail::is_simd_enabled_v<V>, int> = 0>
         constexpr mat(V const (&s)[{{ C }}]) noexcept
             : data{

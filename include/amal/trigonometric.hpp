@@ -1,5 +1,7 @@
 #pragma once
 
+#include <acul/limits.hpp>
+#include <acul/math.hpp>
 #include "vector.hpp"
 
 namespace amal
@@ -7,7 +9,7 @@ namespace amal
     template <typename T>
     inline constexpr T pi()
     {
-        static_assert(std::numeric_limits<T>::is_iec559, "pi only accepts floating-point inputs");
+        static_assert(acul::numeric_limits<T>::is_iec559, "pi only accepts floating-point inputs");
         return static_cast<T>(3.14159265358979323846264338327950288);
     }
 
@@ -32,7 +34,7 @@ namespace amal
     template <typename T>
     inline constexpr T radians(T degrees)
     {
-        static_assert(std::numeric_limits<T>::is_iec559, "'radians' only accept floating-point input");
+        static_assert(acul::numeric_limits<T>::is_iec559, "'radians' only accept floating-point input");
         return degrees * static_cast<T>(0.01745329251994329576923690768489);
     }
 
@@ -45,7 +47,7 @@ namespace amal
     template <typename T>
     inline constexpr T degrees(T radians)
     {
-        static_assert(std::numeric_limits<T>::is_iec559, "'degrees' only accept floating-point input");
+        static_assert(acul::numeric_limits<T>::is_iec559, "'degrees' only accept floating-point input");
         return degrees * static_cast<T>(57.295779513082320876798154814105);
     }
 
@@ -55,95 +57,95 @@ namespace amal
         return detail::create_by_call(radians, degrees);
     }
 
-    using std::sin;
+    using acul::math::sin;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF sin(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::sin);
+        return detail::create_by_call(v, acul::math::sin);
     }
 
-    using std::cos;
+    using acul::math::cos;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF cos(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::cos);
+        return detail::create_by_call(v, acul::math::cos);
     }
 
-    using std::tan;
+    using acul::math::tan;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF tan(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::tan);
+        return detail::create_by_call(v, acul::math::tan);
     }
 
-    using std::asin;
+    using acul::math::asin;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF asin(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::asin);
+        return detail::create_by_call(v, acul::math::asin);
     }
 
-    using std::acos;
+    using acul::math::acos;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF acos(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::acos);
+        return detail::create_by_call(v, acul::math::acos);
     }
 
-    using std::atan;
+    using acul::math::atan;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF atan(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::atan);
+        return detail::create_by_call(v, acul::math::atan);
     }
 
-    using std::atan2;
+    using acul::math::atan2;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF atan2(AMAL_VEC_SELF const &y, AMAL_VEC_SELF const &x)
     {
         using atan2_fn = T (*)(T, T);
-        return detail::create_by_call(y, x, static_cast<atan2_fn>(std::atan2));
+        return detail::create_by_call(y, x, static_cast<atan2_fn>(acul::math::atan2));
     }
 
-    using std::sinh;
+    using acul::math::sinh;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF sinh(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::sinh);
+        return detail::create_by_call(v, acul::math::sinh);
     }
 
-    using std::cosh;
+    using acul::math::cosh;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF cosh(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::cosh);
+        return detail::create_by_call(v, acul::math::cosh);
     }
 
-    using std::tanh;
+    using acul::math::tanh;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF tanh(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::tanh);
+        return detail::create_by_call(v, acul::math::tanh);
     }
 
-    using std::asinh;
+    using acul::math::asinh;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF asinh(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::asinh);
+        return detail::create_by_call(v, acul::math::asinh);
     }
 
-    using std::acosh;
+    using acul::math::acosh;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF acosh(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::acosh);
+        return detail::create_by_call(v, acul::math::acosh);
     }
 
-    using std::atanh;
+    using acul::math::atanh;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF atanh(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::atanh);
+        return detail::create_by_call(v, acul::math::atanh);
     }
 } // namespace amal

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/math.hpp>
 #include "vector.hpp"
 #ifdef AMAL_SIMD_ENABLE
     #include "detail/simd/exponential.hpp"
@@ -85,103 +86,103 @@ namespace amal
     } // namespace detail
 #endif
 
-    using std::pow;
+    using acul::math::pow;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD pow(AMAL_VEC_SELF const &base, AMAL_VEC_SELF const &exponent)
     {
         if constexpr (is_floating_point_v<T>) return AMAL_VEC_SELF(detail::pow(base.s, exponent.s));
-        else return detail::create_by_call(base, exponent, static_cast<T (*)(T, T)>(std::pow));
+        else return detail::create_by_call(base, exponent, static_cast<T (*)(T, T)>(acul::math::pow));
     }
 #endif
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD pow(AMAL_VEC_SELF const &base, AMAL_VEC_SELF const &exponent)
     {
-        return detail::create_by_call(base, exponent, static_cast<T (*)(T, T)>(std::pow));
+        return detail::create_by_call(base, exponent, static_cast<T (*)(T, T)>(acul::math::pow));
     }
 
-    using std::exp;
+    using acul::math::exp;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD exp(AMAL_VEC_SELF const &v)
     {
         if constexpr (is_floating_point_v<T>) return AMAL_VEC_SELF(detail::exp(v.s));
-        else return detail::create_by_call(v, static_cast<T (*)(T)>(std::exp));
+        else return detail::create_by_call(v, static_cast<T (*)(T)>(acul::math::exp));
     }
 #endif
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD exp(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::exp);
+        return detail::create_by_call(v, acul::math::exp);
     }
 
-    using std::exp2;
+    using acul::math::exp2;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD exp2(AMAL_VEC_SELF const &v)
     {
         if constexpr (is_floating_point_v<T>) return AMAL_VEC_SELF(detail::exp2(v.s));
-        else return detail::create_by_call(v, static_cast<T (*)(T)>(std::exp2));
+        else return detail::create_by_call(v, static_cast<T (*)(T)>(acul::math::exp2));
     }
 #endif
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD exp2(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::exp2);
+        return detail::create_by_call(v, acul::math::exp2);
     }
 
-    using std::log;
+    using acul::math::log;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD log(AMAL_VEC_SELF const &v)
     {
         if constexpr (is_floating_point_v<T>) return AMAL_VEC_SELF(detail::log(v.s));
-        else return detail::create_by_call(v, static_cast<T (*)(T)>(std::log));
+        else return detail::create_by_call(v, static_cast<T (*)(T)>(acul::math::log));
     }
 #endif
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD log(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::log);
+        return detail::create_by_call(v, acul::math::log);
     }
 
-    using std::log2;
+    using acul::math::log2;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD log2(AMAL_VEC_SELF const &v)
     {
         if constexpr (is_floating_point_v<T>) return AMAL_VEC_SELF(detail::log2(v.s));
-        else return detail::create_by_call(v, static_cast<T (*)(T)>(std::log2));
+        else return detail::create_by_call(v, static_cast<T (*)(T)>(acul::math::log2));
     }
 #endif
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD log2(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::log2);
+        return detail::create_by_call(v, acul::math::log2);
     }
 
-    using std::log10;
+    using acul::math::log10;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD log10(AMAL_VEC_SELF const &v)
     {
         if constexpr (is_floating_point_v<T>) return AMAL_VEC_SELF(detail::log10(v.s));
-        else return detail::create_by_call(v, static_cast<T (*)(T)>(std::log10));
+        else return detail::create_by_call(v, static_cast<T (*)(T)>(acul::math::log10));
     }
 #endif
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD log10(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::log10);
+        return detail::create_by_call(v, acul::math::log10);
     }
 
-    using std::sqrt;
+    using acul::math::sqrt;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD sqrt(AMAL_VEC_SELF const &v)
@@ -194,7 +195,7 @@ namespace amal
     inline AMAL_VEC_VAL_NOSIMD sqrt(AMAL_VEC_SELF const &v)
     {
         static_assert(is_floating_point_v<T>, "sqrt only supports floating point types");
-        return detail::create_by_call(v, std::sqrt);
+        return detail::create_by_call(v, acul::math::sqrt);
     }
 
     template <typename T>

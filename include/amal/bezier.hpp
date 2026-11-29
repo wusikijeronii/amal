@@ -1,12 +1,11 @@
 #pragma once
 
+#include <acul/limits.hpp>
+#include <acul/type_traits.hpp>
+#include <acul/scalars.hpp>
+#include <acul/algorithm.hpp>
+#include <acul/utility.hpp>
 #include <acul/vector.hpp>
-#include <algorithm>
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-#include <type_traits>
-#include <utility>
 #include "common.hpp"
 #include "geometric.hpp"
 
@@ -14,13 +13,13 @@ namespace amal
 {
     // Incoming handles control the segment ending at a knot; outgoing handles
     // control the segment starting at it.
-    enum class bezier_handle : std::uint8_t
+    enum class bezier_handle : u8
     {
         in,
         out
     };
 
-    enum class bezier_handle_mode : std::uint8_t
+    enum class bezier_handle_mode : u8
     {
         // Editing either handle leaves the other one untouched.
         independent,
@@ -30,7 +29,7 @@ namespace amal
         mirrored
     };
 
-    enum class bezier_interpolation : std::uint8_t
+    enum class bezier_interpolation : u8
     {
         linear,
         smooth
@@ -65,7 +64,7 @@ namespace amal
         struct entry
         {
             Point position{};
-            std::size_t segment_index = 0u;
+            size_t segment_index = 0u;
             Scalar t = Scalar(0);
             Scalar distance = Scalar(0);
         };
@@ -124,8 +123,8 @@ namespace amal
         bool closed = false;
 
         bool empty() const { return points.empty(); }
-        std::size_t size() const { return points.size(); }
-        std::size_t segment_count() const
+        size_t size() const { return points.size(); }
+        size_t segment_count() const
         {
             if (points.size() < 2u) return 0u;
             return closed ? points.size() : points.size() - 1u;
@@ -161,7 +160,7 @@ namespace amal
             cubic_bezier<Point> curve{};
             Scalar t0 = Scalar(0);
             Scalar t1 = Scalar(1);
-            std::uint32_t depth = 0u;
+            u32 depth = 0u;
         };
 
         template <typename Point>
@@ -225,7 +224,7 @@ namespace amal
             using scalar = point_scalar_t<Point>;
             const Point ab = b - a;
             const scalar denominator = point_dot(ab, ab);
-            if (denominator <= std::numeric_limits<scalar>::epsilon()) return point_distance_squared(point, a);
+            if (denominator <= acul::numeric_limits<scalar>::epsilon()) return point_distance_squared(point, a);
             const scalar t = amal::clamp(point_dot(point - a, ab) / denominator, scalar(0), scalar(1));
             return point_distance_squared(point, a + ab * t);
         }
@@ -235,7 +234,7 @@ namespace amal
         {
             using scalar = point_scalar_t<Point>;
             const scalar value_length = length(value);
-            if (value_length <= std::numeric_limits<scalar>::epsilon()) return fallback;
+            if (value_length <= acul::numeric_limits<scalar>::epsilon()) return fallback;
             return value / value_length;
         }
 
@@ -250,7 +249,7 @@ namespace amal
             const scalar opposite_length = distance(point.position, opposite);
             const Point direction = point.position - value;
             const scalar edited_length = length(direction);
-            if (edited_length <= std::numeric_limits<scalar>::epsilon()) return opposite;
+            if (edited_length <= acul::numeric_limits<scalar>::epsilon()) return opposite;
             return point.position + direction * (opposite_length / edited_length);
         }
 
@@ -284,9 +283,9 @@ namespace amal
     {
         using scalar_type = bezier_scalar_t<Point>;
 
-        std::size_t segment_index = 0u;
+        size_t segment_index = 0u;
         scalar_type t = scalar_type(0);
-        scalar_type distance_squared = std::numeric_limits<scalar_type>::max();
+        scalar_type distance_squared = acul::numeric_limits<scalar_type>::max();
         bool valid = false;
     };
 
@@ -350,14 +349,14 @@ namespace amal
     {
         template <typename Point, typename Workspace, typename Projection, typename Tolerance, typename Visitor>
         inline void flatten_projected_visit(const cubic_bezier<Point> &curve, Workspace &workspace,
-                                            Projection projection, Tolerance tolerance, std::uint32_t max_depth,
+                                            Projection projection, Tolerance tolerance, u32 max_depth,
                                             bool include_start, Visitor visitor)
         {
             using scalar = point_scalar_t<Point>;
-            using projected_point = std::decay_t<decltype(projection(curve.p0))>;
+            using projected_point = acul::decay_t<decltype(projection(curve.p0))>;
             using projected_scalar = point_scalar_t<projected_point>;
             const projected_scalar safe_tolerance =
-                amal::max(static_cast<projected_scalar>(tolerance), std::numeric_limits<projected_scalar>::epsilon());
+                amal::max(static_cast<projected_scalar>(tolerance), acul::numeric_limits<projected_scalar>::epsilon());
             const projected_scalar tolerance_squared = safe_tolerance * safe_tolerance;
 
             workspace.clear();
@@ -382,7 +381,7 @@ namespace amal
 
                 const auto halves = bezier_split(node.curve, scalar(0.5));
                 const scalar middle_t = (node.t0 + node.t1) * scalar(0.5);
-                const std::uint32_t next_depth = node.depth + 1u;
+                const u32 next_depth = node.depth + 1u;
                 workspace.push_back(bezier_flatten_node<Point, scalar>{halves.right, middle_t, node.t1, next_depth});
                 workspace.push_back(bezier_flatten_node<Point, scalar>{halves.left, node.t0, middle_t, next_depth});
             }
@@ -392,7 +391,7 @@ namespace amal
     template <typename Point, typename OutputIt, typename Workspace, typename Projection, typename Tolerance>
     inline OutputIt bezier_flatten_projected_with_workspace(const cubic_bezier<Point> &curve, OutputIt output,
                                                             Workspace &workspace, Projection projection,
-                                                            Tolerance tolerance, std::uint32_t max_depth = 12u,
+                                                            Tolerance tolerance, u32 max_depth = 12u,
                                                             bool include_start = true)
     {
         detail::flatten_projected_visit(curve, workspace, projection, tolerance, max_depth, include_start,
@@ -403,7 +402,7 @@ namespace amal
     template <typename Point, typename OutputIt, typename Workspace, typename Tolerance>
     inline OutputIt bezier_flatten_with_workspace(const cubic_bezier<Point> &curve, OutputIt output,
                                                   Workspace &workspace, Tolerance tolerance,
-                                                  std::uint32_t max_depth = 12u, bool include_start = true)
+                                                  u32 max_depth = 12u, bool include_start = true)
     {
         return bezier_flatten_projected_with_workspace(curve, output, workspace, detail::identity_projection{},
                                                        tolerance, max_depth, include_start);
@@ -412,7 +411,7 @@ namespace amal
     template <typename Point, typename OutputIt, typename Workspace, typename Projection, typename Tolerance>
     inline OutputIt bezier_flatten_samples_projected_with_workspace(const cubic_bezier<Point> &curve, OutputIt output,
                                                                     Workspace &workspace, Projection projection,
-                                                                    Tolerance tolerance, std::uint32_t max_depth = 12u,
+                                                                    Tolerance tolerance, u32 max_depth = 12u,
                                                                     bool include_start = true)
     {
         using scalar = bezier_scalar_t<Point>;
@@ -424,15 +423,15 @@ namespace amal
 
     template <typename Point>
     inline bezier_scalar_t<Point> bezier_closest_parameter(const cubic_bezier<Point> &curve, const Point &point,
-                                                           std::uint32_t coarse_steps = 32u,
-                                                           std::uint32_t refine_steps = 8u)
+                                                           u32 coarse_steps = 32u,
+                                                           u32 refine_steps = 8u)
     {
         using scalar = bezier_scalar_t<Point>;
         coarse_steps = coarse_steps < 2u ? 2u : coarse_steps;
         const auto coefficients = detail::make_bezier_coefficients(curve);
         scalar best_t = scalar(0);
         scalar best_distance = detail::point_distance_squared(curve.p0, point);
-        for (std::uint32_t i = 1u; i <= coarse_steps; ++i)
+        for (u32 i = 1u; i <= coarse_steps; ++i)
         {
             const scalar t = static_cast<scalar>(i) / static_cast<scalar>(coarse_steps);
             const scalar candidate =
@@ -444,16 +443,16 @@ namespace amal
             }
         }
 
-        for (std::uint32_t i = 0u; i < refine_steps; ++i)
+        for (u32 i = 0u; i < refine_steps; ++i)
         {
             const Point delta = detail::bezier_evaluate_unchecked(coefficients, best_t) - point;
             const Point first = detail::bezier_derivative_unchecked(coefficients, best_t);
             const scalar denominator =
                 detail::point_dot(first, first) +
                 detail::point_dot(delta, detail::bezier_second_derivative_unchecked(coefficients, best_t));
-            if (abs(denominator) <= std::numeric_limits<scalar>::epsilon()) break;
+            if (abs(denominator) <= acul::numeric_limits<scalar>::epsilon()) break;
             const scalar next = clamp(best_t - detail::point_dot(delta, first) / denominator, scalar(0), scalar(1));
-            if (abs(next - best_t) <= std::numeric_limits<scalar>::epsilon()) break;
+            if (abs(next - best_t) <= acul::numeric_limits<scalar>::epsilon()) break;
             best_t = next;
         }
         return best_t;
@@ -461,7 +460,7 @@ namespace amal
 
     template <typename Point>
     inline Point bezier_closest_point(const cubic_bezier<Point> &curve, const Point &point,
-                                      std::uint32_t coarse_steps = 32u, std::uint32_t refine_steps = 8u)
+                                      u32 coarse_steps = 32u, u32 refine_steps = 8u)
     {
         return bezier_evaluate(curve, bezier_closest_parameter(curve, point, coarse_steps, refine_steps));
     }
@@ -469,14 +468,14 @@ namespace amal
     template <typename Point, typename OutputIt>
     inline OutputIt bezier_flatten(const cubic_bezier<Point> &curve, OutputIt output,
                                    bezier_scalar_t<Point> tolerance = bezier_scalar_t<Point>(0.5),
-                                   std::uint32_t max_depth = 12u, bool include_start = true)
+                                   u32 max_depth = 12u, bool include_start = true)
     {
         using scalar = bezier_scalar_t<Point>;
-        const scalar safe_tolerance = max(tolerance, std::numeric_limits<scalar>::epsilon());
+        const scalar safe_tolerance = max(tolerance, acul::numeric_limits<scalar>::epsilon());
         const scalar tolerance_squared = safe_tolerance * safe_tolerance;
         if (include_start) *output++ = curve.p0;
 
-        auto recurse = [&](auto &&self, const cubic_bezier<Point> &part, std::uint32_t depth) -> void {
+        auto recurse = [&](auto &&self, const cubic_bezier<Point> &part, u32 depth) -> void {
             const scalar d1 = detail::point_segment_distance_squared(part.p1, part.p0, part.p3);
             const scalar d2 = detail::point_segment_distance_squared(part.p2, part.p0, part.p3);
             if (depth >= max_depth || max(d1, d2) <= tolerance_squared)
@@ -493,14 +492,14 @@ namespace amal
     }
 
     template <typename Point>
-    inline bezier_scalar_t<Point> bezier_approximate_length(const cubic_bezier<Point> &curve, std::uint32_t steps = 32u)
+    inline bezier_scalar_t<Point> bezier_approximate_length(const cubic_bezier<Point> &curve, u32 steps = 32u)
     {
         using scalar = bezier_scalar_t<Point>;
         steps = steps == 0u ? 1u : steps;
         const auto coefficients = detail::make_bezier_coefficients(curve);
         scalar result = scalar(0);
         Point previous = curve.p0;
-        for (std::uint32_t i = 1u; i <= steps; ++i)
+        for (u32 i = 1u; i <= steps; ++i)
         {
             const Point current =
                 detail::bezier_evaluate_unchecked(coefficients, static_cast<scalar>(i) / static_cast<scalar>(steps));
@@ -511,28 +510,28 @@ namespace amal
     }
 
     template <typename Curve>
-    inline typename Curve::knot_type &curve_point(Curve &curve, std::size_t index)
+    inline typename Curve::knot_type &curve_point(Curve &curve, size_t index)
     {
         return curve.points[index];
     }
 
     template <typename Curve>
-    inline const typename Curve::knot_type &curve_point(const Curve &curve, std::size_t index)
+    inline const typename Curve::knot_type &curve_point(const Curve &curve, size_t index)
     {
         return curve.points[index];
     }
 
     template <typename Curve>
-    inline cubic_bezier<typename Curve::point_type> curve_segment(const Curve &curve, std::size_t index)
+    inline cubic_bezier<typename Curve::point_type> curve_segment(const Curve &curve, size_t index)
     {
-        const std::size_t next = (index + 1u) % curve.points.size();
+        const size_t next = (index + 1u) % curve.points.size();
         const auto &a = curve.points[index];
         const auto &b = curve.points[next];
         return {a.position, a.handle_out, b.handle_in, b.position};
     }
 
     template <typename Curve, typename Scalar>
-    inline typename Curve::point_type curve_evaluate(const Curve &curve, std::size_t segment_index, Scalar t)
+    inline typename Curve::point_type curve_evaluate(const Curve &curve, size_t segment_index, Scalar t)
     {
         return bezier_evaluate(curve_segment(curve, segment_index), t);
     }
@@ -540,11 +539,11 @@ namespace amal
     template <typename Curve>
     inline bezier_curve_location<typename Curve::point_type>
     curve_closest_location(const Curve &curve, const typename Curve::point_type &point,
-                           std::uint32_t coarse_steps = 32u, std::uint32_t refine_steps = 8u)
+                           u32 coarse_steps = 32u, u32 refine_steps = 8u)
     {
         using point_type = typename Curve::point_type;
         bezier_curve_location<point_type> result{};
-        for (std::size_t i = 0u; i < curve.segment_count(); ++i)
+        for (size_t i = 0u; i < curve.segment_count(); ++i)
         {
             const auto segment = curve_segment(curve, i);
             const auto t = bezier_closest_parameter(segment, point, coarse_steps, refine_steps);
@@ -563,7 +562,7 @@ namespace amal
     template <typename Curve, typename Table, typename Workspace, typename Projection, typename Tolerance>
     inline bool curve_build_arc_length_table_projected(const Curve &curve, Table &table, Workspace &workspace,
                                                        Projection projection, Tolerance tolerance,
-                                                       std::uint32_t max_depth = 12u)
+                                                       u32 max_depth = 12u)
     {
         using point_type = typename Curve::point_type;
         using scalar = typename Table::scalar_type;
@@ -573,7 +572,7 @@ namespace amal
         point_type previous{};
         bool has_previous = false;
         scalar accumulated = scalar(0);
-        for (std::size_t segment_index = 0u; segment_index < curve.segment_count(); ++segment_index)
+        for (size_t segment_index = 0u; segment_index < curve.segment_count(); ++segment_index)
         {
             detail::flatten_projected_visit(curve_segment(curve, segment_index), workspace, projection, tolerance,
                                             max_depth, true, [&](const point_type &position, auto t) {
@@ -591,7 +590,7 @@ namespace amal
 
     template <typename Curve, typename Table, typename Workspace, typename Tolerance>
     inline bool curve_build_arc_length_table(const Curve &curve, Table &table, Workspace &workspace,
-                                             Tolerance tolerance, std::uint32_t max_depth = 12u)
+                                             Tolerance tolerance, u32 max_depth = 12u)
     {
         return curve_build_arc_length_table_projected(curve, table, workspace, detail::identity_projection{}, tolerance,
                                                       max_depth);
@@ -607,16 +606,16 @@ namespace amal
         if (table.entries.empty()) return result;
 
         const scalar target = clamp(distance, scalar(0), table.total_length);
-        std::size_t low = 0u;
-        std::size_t high = table.entries.size();
+        size_t low = 0u;
+        size_t high = table.entries.size();
         while (low < high)
         {
-            const std::size_t middle = low + (high - low) / 2u;
+            const size_t middle = low + (high - low) / 2u;
             if (table.entries[middle].distance <= target) low = middle + 1u;
             else high = middle;
         }
 
-        const std::size_t left_index = low == 0u ? 0u : low - 1u;
+        const size_t left_index = low == 0u ? 0u : low - 1u;
         const auto &left = table.entries[left_index];
         if (low >= table.entries.size())
         {
@@ -626,7 +625,7 @@ namespace amal
             return result;
         }
 
-        std::size_t right_index = low;
+        size_t right_index = low;
         while (right_index + 1u < table.entries.size() && table.entries[right_index].distance <= left.distance)
             ++right_index;
         const auto &right = table.entries[right_index];
@@ -656,7 +655,7 @@ namespace amal
 
     template <typename Curve, typename Scalar>
     inline typename Curve::point_type
-    curve_tangent(const Curve &curve, std::size_t segment_index, Scalar t,
+    curve_tangent(const Curve &curve, size_t segment_index, Scalar t,
                   const typename Curve::point_type &fallback = typename Curve::point_type{})
     {
         return detail::safe_normalize(bezier_derivative(curve_segment(curve, segment_index), t), fallback);
@@ -664,7 +663,7 @@ namespace amal
 
     template <typename Curve, typename Scalar>
     inline typename Curve::point_type
-    curve_normal(const Curve &curve, std::size_t segment_index, Scalar t,
+    curve_normal(const Curve &curve, size_t segment_index, Scalar t,
                  const typename Curve::point_type &fallback = typename Curve::point_type{})
     {
         const auto segment = curve_segment(curve, segment_index);
@@ -680,7 +679,7 @@ namespace amal
         using scalar = bezier_scalar_t<Point>;
         Point tangent = detail::safe_normalize(direction, Point(scalar(0), scalar(0), scalar(1)));
         Point binormal = cross(tangent, reference_up);
-        if (length(binormal) <= std::numeric_limits<scalar>::epsilon())
+        if (length(binormal) <= acul::numeric_limits<scalar>::epsilon())
         {
             const Point fallback_axis = abs(tangent.x) < scalar(0.9) ? Point(scalar(1), scalar(0), scalar(0))
                                                                      : Point(scalar(0), scalar(1), scalar(0));
@@ -692,7 +691,7 @@ namespace amal
     }
 
     template <typename Curve, typename Scalar>
-    inline bezier_frame<typename Curve::point_type> curve_frame(const Curve &curve, std::size_t segment_index, Scalar t,
+    inline bezier_frame<typename Curve::point_type> curve_frame(const Curve &curve, size_t segment_index, Scalar t,
                                                                 const typename Curve::point_type &reference_up)
     {
         const auto segment = curve_segment(curve, segment_index);
@@ -706,7 +705,7 @@ namespace amal
         using scalar = bezier_scalar_t<Point>;
         const Point tangent = detail::safe_normalize(direction, previous.tangent);
         Point normal = previous.normal - tangent * detail::point_dot(previous.normal, tangent);
-        if (length(normal) <= std::numeric_limits<scalar>::epsilon())
+        if (length(normal) <= acul::numeric_limits<scalar>::epsilon())
             return make_bezier_frame(position, tangent, previous.binormal);
         normal = detail::safe_normalize(normal);
         const Point binormal = detail::safe_normalize(cross(tangent, normal), previous.binormal);
@@ -726,7 +725,7 @@ namespace amal
 
     template <typename Curve, typename Table, typename OutputIt>
     inline OutputIt curve_sample_uniform(const Curve &curve, const Table &table, OutputIt output,
-                                         std::size_t sample_count, bool include_end = true)
+                                         size_t sample_count, bool include_end = true)
     {
         using scalar = typename Table::scalar_type;
         if (sample_count == 0u || table.entries.empty()) return output;
@@ -736,8 +735,8 @@ namespace amal
             return output;
         }
 
-        const std::size_t intervals = include_end ? sample_count - 1u : sample_count;
-        for (std::size_t i = 0u; i < sample_count; ++i)
+        const size_t intervals = include_end ? sample_count - 1u : sample_count;
+        for (size_t i = 0u; i < sample_count; ++i)
         {
             const scalar factor = static_cast<scalar>(i) / static_cast<scalar>(intervals);
             *output++ = curve_evaluate_at_distance(curve, table, table.total_length * factor);
@@ -750,7 +749,7 @@ namespace amal
                                             typename Table::scalar_type spacing, bool include_end = true)
     {
         using scalar = typename Table::scalar_type;
-        if (table.entries.empty() || spacing <= std::numeric_limits<scalar>::epsilon()) return output;
+        if (table.entries.empty() || spacing <= acul::numeric_limits<scalar>::epsilon()) return output;
         scalar current = scalar(0);
         while (current < table.total_length)
         {
@@ -813,7 +812,7 @@ namespace amal
     }
 
     template <typename Curve>
-    inline bool curve_set_point_position(Curve &curve, std::size_t point_index,
+    inline bool curve_set_point_position(Curve &curve, size_t point_index,
                                          const typename Curve::point_type &position)
     {
         if (point_index >= curve.points.size()) return false;
@@ -822,7 +821,7 @@ namespace amal
     }
 
     template <typename Curve>
-    inline bool curve_set_handle(Curve &curve, std::size_t point_index, bezier_handle handle,
+    inline bool curve_set_handle(Curve &curve, size_t point_index, bezier_handle handle,
                                  const typename Curve::point_type &position, bezier_handle_mode mode)
     {
         if (point_index >= curve.points.size()) return false;
@@ -831,7 +830,7 @@ namespace amal
     }
 
     template <typename Curve>
-    inline bool curve_set_handle(Curve &curve, std::size_t point_index, bezier_handle handle,
+    inline bool curve_set_handle(Curve &curve, size_t point_index, bezier_handle handle,
                                  const typename Curve::point_type &position)
     {
         if (point_index >= curve.points.size()) return false;
@@ -840,7 +839,7 @@ namespace amal
     }
 
     template <typename Curve>
-    inline bool curve_set_handle_independent(Curve &curve, std::size_t point_index, bezier_handle handle,
+    inline bool curve_set_handle_independent(Curve &curve, size_t point_index, bezier_handle handle,
                                              const typename Curve::point_type &position)
     {
         return curve_set_handle(curve, point_index, handle, position, bezier_handle_mode::independent);
@@ -848,9 +847,9 @@ namespace amal
 
     template <typename Curve>
     inline bool
-    curve_is_segment_linear(const Curve &curve, std::size_t segment_index,
+    curve_is_segment_linear(const Curve &curve, size_t segment_index,
                             bezier_scalar_t<typename Curve::point_type> tolerance =
-                                std::numeric_limits<bezier_scalar_t<typename Curve::point_type>>::epsilon() *
+                                acul::numeric_limits<bezier_scalar_t<typename Curve::point_type>>::epsilon() *
                                 bezier_scalar_t<typename Curve::point_type>(64))
     {
         using scalar = bezier_scalar_t<typename Curve::point_type>;
@@ -863,11 +862,11 @@ namespace amal
     }
 
     template <typename Curve>
-    inline bool curve_make_segment_linear(Curve &curve, std::size_t segment_index)
+    inline bool curve_make_segment_linear(Curve &curve, size_t segment_index)
     {
         using scalar = bezier_scalar_t<typename Curve::point_type>;
         if (segment_index >= curve.segment_count()) return false;
-        const std::size_t next = (segment_index + 1u) % curve.points.size();
+        const size_t next = (segment_index + 1u) % curve.points.size();
         auto &a = curve.points[segment_index];
         auto &b = curve.points[next];
         a.handle_out = mix(a.position, b.position, scalar(1) / scalar(3));
@@ -880,28 +879,28 @@ namespace amal
     }
 
     template <typename Curve>
-    inline bool curve_make_range_linear(Curve &curve, std::size_t first_segment, std::size_t segment_count)
+    inline bool curve_make_range_linear(Curve &curve, size_t first_segment, size_t segment_count)
     {
         if (first_segment > curve.segment_count() || segment_count > curve.segment_count() - first_segment)
             return false;
-        for (std::size_t i = 0u; i < segment_count; ++i) curve_make_segment_linear(curve, first_segment + i);
+        for (size_t i = 0u; i < segment_count; ++i) curve_make_segment_linear(curve, first_segment + i);
         return true;
     }
 
     template <typename Curve>
     inline bool curve_interpolate_segment(
-        Curve &curve, std::size_t segment_index, bezier_interpolation interpolation,
+        Curve &curve, size_t segment_index, bezier_interpolation interpolation,
         bezier_scalar_t<typename Curve::point_type> tension = bezier_scalar_t<typename Curve::point_type>(0))
     {
         using scalar = bezier_scalar_t<typename Curve::point_type>;
         if (segment_index >= curve.segment_count()) return false;
         if (interpolation == bezier_interpolation::linear) return curve_make_segment_linear(curve, segment_index);
 
-        const std::size_t count = curve.points.size();
-        const std::size_t i0 = segment_index;
-        const std::size_t i1 = (segment_index + 1u) % count;
-        const std::size_t prev = i0 == 0u ? (curve.closed ? count - 1u : i0) : i0 - 1u;
-        const std::size_t next = i1 + 1u < count ? i1 + 1u : (curve.closed ? 0u : i1);
+        const size_t count = curve.points.size();
+        const size_t i0 = segment_index;
+        const size_t i1 = (segment_index + 1u) % count;
+        const size_t prev = i0 == 0u ? (curve.closed ? count - 1u : i0) : i0 - 1u;
+        const size_t next = i1 + 1u < count ? i1 + 1u : (curve.closed ? 0u : i1);
         const scalar scale = (scalar(1) - clamp(tension, scalar(0), scalar(1))) / scalar(6);
         curve.points[i0].handle_out =
             curve.points[i0].position + (curve.points[i1].position - curve.points[prev].position) * scale;
@@ -914,12 +913,12 @@ namespace amal
 
     template <typename Curve>
     inline bool curve_interpolate_range(
-        Curve &curve, std::size_t first_segment, std::size_t segment_count, bezier_interpolation interpolation,
+        Curve &curve, size_t first_segment, size_t segment_count, bezier_interpolation interpolation,
         bezier_scalar_t<typename Curve::point_type> tension = bezier_scalar_t<typename Curve::point_type>(0))
     {
         if (first_segment > curve.segment_count() || segment_count > curve.segment_count() - first_segment)
             return false;
-        for (std::size_t i = 0u; i < segment_count; ++i)
+        for (size_t i = 0u; i < segment_count; ++i)
             curve_interpolate_segment(curve, first_segment + i, interpolation, tension);
         if (interpolation == bezier_interpolation::smooth)
         {
@@ -929,9 +928,9 @@ namespace amal
             }
             else
             {
-                const std::size_t first_inner = first_segment + 1u;
-                const std::size_t last_inner = first_segment + segment_count;
-                for (std::size_t point_index = first_inner; point_index < last_inner; ++point_index)
+                const size_t first_inner = first_segment + 1u;
+                const size_t last_inner = first_segment + segment_count;
+                for (size_t point_index = first_inner; point_index < last_inner; ++point_index)
                     curve.points[point_index].handle_mode = bezier_handle_mode::mirrored;
             }
         }
@@ -939,14 +938,14 @@ namespace amal
     }
 
     template <typename Curve, typename Scalar>
-    inline bool curve_insert_point_preserving_shape(Curve &curve, std::size_t segment_index, Scalar t)
+    inline bool curve_insert_point_preserving_shape(Curve &curve, size_t segment_index, Scalar t)
     {
         using scalar = bezier_scalar_t<typename Curve::point_type>;
         if (segment_index >= curve.segment_count()) return false;
         const scalar value = static_cast<scalar>(t);
         if (!(value > scalar(0) && value < scalar(1))) return false;
 
-        const std::size_t next = (segment_index + 1u) % curve.points.size();
+        const size_t next = (segment_index + 1u) % curve.points.size();
         const auto halves = bezier_split(curve_segment(curve, segment_index), value);
         curve.points[segment_index].handle_out = halves.left.p1;
         curve.points[segment_index].handle_mode = bezier_handle_mode::independent;
@@ -956,7 +955,7 @@ namespace amal
                                            bezier_handle_mode::aligned};
 
         if (curve.closed && next == 0u) curve.points.push_back(inserted);
-        else curve.points.insert(curve.points.begin() + static_cast<std::ptrdiff_t>(next), inserted);
+        else curve.points.insert(curve.points.begin() + static_cast<ptrdiff_t>(next), inserted);
         return true;
     }
 
@@ -974,7 +973,7 @@ namespace amal
             return;
         }
 
-        const std::size_t first = curve.segment_count() > 1u ? curve.segment_count() - 2u : 0u;
+        const size_t first = curve.segment_count() > 1u ? curve.segment_count() - 2u : 0u;
         curve_interpolate_range(curve, first, curve.segment_count() - first, interpolation, tension);
         if (first > 0u) curve.points[first].handle_mode = bezier_handle_mode::mirrored;
     }
@@ -984,10 +983,10 @@ namespace amal
         Curve &curve, InputIt first, InputIt last, bezier_interpolation interpolation = bezier_interpolation::linear,
         bezier_scalar_t<typename Curve::point_type> tension = bezier_scalar_t<typename Curve::point_type>(0))
     {
-        const std::size_t first_new_point = curve.points.size();
+        const size_t first_new_point = curve.points.size();
         for (; first != last; ++first) curve.points.push_back(typename Curve::knot_type(*first));
         if (curve.segment_count() == 0u || first_new_point == curve.points.size()) return;
-        const std::size_t first_segment = first_new_point == 0u ? 0u : first_new_point - 1u;
+        const size_t first_segment = first_new_point == 0u ? 0u : first_new_point - 1u;
         curve_interpolate_range(curve, first_segment, curve.segment_count() - first_segment, interpolation, tension);
         if (interpolation == bezier_interpolation::smooth && first_segment > 0u)
         {
@@ -997,7 +996,7 @@ namespace amal
     }
 
     template <typename Curve, typename Scalar>
-    inline bool curve_insert_point_linear(Curve &curve, std::size_t segment_index, Scalar t)
+    inline bool curve_insert_point_linear(Curve &curve, size_t segment_index, Scalar t)
     {
         using scalar = bezier_scalar_t<typename Curve::point_type>;
         if (segment_index >= curve.segment_count()) return false;
@@ -1005,18 +1004,18 @@ namespace amal
         if (!(value > scalar(0) && value < scalar(1))) return false;
         const auto source = curve_segment(curve, segment_index);
         const typename Curve::point_type position = mix(source.p0, source.p3, value);
-        const std::size_t next = (segment_index + 1u) % curve.points.size();
+        const size_t next = (segment_index + 1u) % curve.points.size();
         typename Curve::knot_type inserted(position);
         inserted.handle_mode = bezier_handle_mode::aligned;
         if (curve.closed && next == 0u) curve.points.push_back(inserted);
-        else curve.points.insert(curve.points.begin() + static_cast<std::ptrdiff_t>(next), inserted);
+        else curve.points.insert(curve.points.begin() + static_cast<ptrdiff_t>(next), inserted);
         curve_make_segment_linear(curve, segment_index);
         curve_make_segment_linear(curve, segment_index + 1u);
         return true;
     }
 
     template <typename Curve, typename Scalar>
-    inline bool curve_insert_point_auto(Curve &curve, std::size_t segment_index, Scalar t)
+    inline bool curve_insert_point_auto(Curve &curve, size_t segment_index, Scalar t)
     {
         if (segment_index >= curve.segment_count()) return false;
         if (curve_is_segment_linear(curve, segment_index)) return curve_insert_point_linear(curve, segment_index, t);
@@ -1025,26 +1024,26 @@ namespace amal
 
     template <typename Curve>
     inline bool curve_insert_point_approximated(
-        Curve &curve, std::size_t segment_index, const typename Curve::point_type &position,
+        Curve &curve, size_t segment_index, const typename Curve::point_type &position,
         bezier_scalar_t<typename Curve::point_type> handle_scale = bezier_scalar_t<typename Curve::point_type>(1) /
                                                                    bezier_scalar_t<typename Curve::point_type>(3))
     {
         using scalar = bezier_scalar_t<typename Curve::point_type>;
         using point_type = typename Curve::point_type;
         if (segment_index >= curve.segment_count()) return false;
-        const std::size_t next = (segment_index + 1u) % curve.points.size();
+        const size_t next = (segment_index + 1u) % curve.points.size();
         const point_type &a = curve.points[segment_index].position;
         const point_type &b = curve.points[next].position;
         point_type direction = b - a;
         const scalar direction_length = length(direction);
-        if (direction_length > std::numeric_limits<scalar>::epsilon()) direction /= direction_length;
+        if (direction_length > acul::numeric_limits<scalar>::epsilon()) direction /= direction_length;
         else direction = point_type{};
         const scalar scale = max(handle_scale, scalar(0));
         typename Curve::knot_type inserted{position, position - direction * (distance(a, position) * scale),
                                            position + direction * (distance(position, b) * scale),
                                            bezier_handle_mode::aligned};
         if (curve.closed && next == 0u) curve.points.push_back(inserted);
-        else curve.points.insert(curve.points.begin() + static_cast<std::ptrdiff_t>(next), inserted);
+        else curve.points.insert(curve.points.begin() + static_cast<ptrdiff_t>(next), inserted);
         return true;
     }
 
@@ -1057,15 +1056,15 @@ namespace amal
     };
 
     template <typename Curve, typename Scalar>
-    inline bezier_curve_split<Curve> curve_split(const Curve &source, std::size_t segment_index, Scalar t)
+    inline bezier_curve_split<Curve> curve_split(const Curve &source, size_t segment_index, Scalar t)
     {
         bezier_curve_split<Curve> result{};
         if (source.closed || segment_index >= source.segment_count()) return result;
         Curve divided = source;
         if (!curve_insert_point_preserving_shape(divided, segment_index, t)) return result;
-        const std::size_t split_index = segment_index + 1u;
-        for (std::size_t i = 0u; i <= split_index; ++i) detail::append_point(result.left, divided.points[i]);
-        for (std::size_t i = split_index; i < divided.points.size(); ++i)
+        const size_t split_index = segment_index + 1u;
+        for (size_t i = 0u; i <= split_index; ++i) detail::append_point(result.left, divided.points[i]);
+        for (size_t i = split_index; i < divided.points.size(); ++i)
             detail::append_point(result.right, divided.points[i]);
         result.valid = true;
         return result;
@@ -1086,7 +1085,7 @@ namespace amal
             return result;
         }
 
-        std::size_t first = 0u;
+        size_t first = 0u;
         if (distance(result.points.back().position, right.points.front().position) <=
             max(weld_tolerance, bezier_scalar_t<typename Curve::point_type>(0)))
         {
@@ -1094,15 +1093,15 @@ namespace amal
             result.points.back().handle_mode = bezier_handle_mode::independent;
             first = 1u;
         }
-        for (std::size_t i = first; i < right.points.size(); ++i) detail::append_point(result, right.points[i]);
+        for (size_t i = first; i < right.points.size(); ++i) detail::append_point(result, right.points[i]);
         return result;
     }
 
     template <typename Curve>
     inline void curve_reverse(Curve &curve)
     {
-        std::reverse(curve.points.begin(), curve.points.end());
-        for (auto &point : curve.points) std::swap(point.handle_in, point.handle_out);
+        acul::reverse(curve.points.begin(), curve.points.end());
+        for (auto &point : curve.points) acul::swap(point.handle_in, point.handle_out);
     }
 
     template <typename Curve, typename Transform>
@@ -1124,30 +1123,30 @@ namespace amal
 
     template <typename Curve>
     inline bool curve_remove_point_approximated(
-        Curve &curve, std::size_t point_index,
+        Curve &curve, size_t point_index,
         bezier_scalar_t<typename Curve::point_type> tension = bezier_scalar_t<typename Curve::point_type>(0))
     {
         if (point_index >= curve.points.size()) return false;
         if (!curve.closed && (point_index == 0u || point_index + 1u == curve.points.size())) return false;
         if (curve.points.size() <= (curve.closed ? 3u : 2u)) return false;
 
-        const std::size_t previous = point_index == 0u ? curve.points.size() - 1u : point_index - 1u;
-        curve.points.erase(curve.points.begin() + static_cast<std::ptrdiff_t>(point_index));
-        const std::size_t segment = previous >= curve.points.size() ? curve.points.size() - 1u : previous;
+        const size_t previous = point_index == 0u ? curve.points.size() - 1u : point_index - 1u;
+        curve.points.erase(curve.points.begin() + static_cast<ptrdiff_t>(point_index));
+        const size_t segment = previous >= curve.points.size() ? curve.points.size() - 1u : previous;
         return curve_interpolate_segment(curve, segment, bezier_interpolation::smooth, tension);
     }
 
     template <typename Curve, typename OutputIt>
-    inline bool curve_sample(const Curve &curve, OutputIt output, std::uint32_t samples_per_segment = 32u)
+    inline bool curve_sample(const Curve &curve, OutputIt output, u32 samples_per_segment = 32u)
     {
         using scalar = bezier_scalar_t<typename Curve::point_type>;
         if (curve.segment_count() == 0u || samples_per_segment == 0u) return false;
-        for (std::size_t segment_index = 0u; segment_index < curve.segment_count(); ++segment_index)
+        for (size_t segment_index = 0u; segment_index < curve.segment_count(); ++segment_index)
         {
             const auto segment = curve_segment(curve, segment_index);
             const auto coefficients = detail::make_bezier_coefficients(segment);
-            const std::uint32_t first = segment_index == 0u ? 0u : 1u;
-            for (std::uint32_t i = first; i <= samples_per_segment; ++i)
+            const u32 first = segment_index == 0u ? 0u : 1u;
+            for (u32 i = first; i <= samples_per_segment; ++i)
                 *output++ = detail::bezier_evaluate_unchecked(
                     coefficients, static_cast<scalar>(i) / static_cast<scalar>(samples_per_segment));
         }
@@ -1158,10 +1157,10 @@ namespace amal
     inline bool curve_flatten(
         const Curve &curve, OutputIt output,
         bezier_scalar_t<typename Curve::point_type> tolerance = bezier_scalar_t<typename Curve::point_type>(0.5),
-        std::uint32_t max_depth = 12u)
+        u32 max_depth = 12u)
     {
         if (curve.segment_count() == 0u) return false;
-        for (std::size_t i = 0u; i < curve.segment_count(); ++i)
+        for (size_t i = 0u; i < curve.segment_count(); ++i)
             output = bezier_flatten(curve_segment(curve, i), output, tolerance, max_depth, i == 0u);
         return true;
     }
@@ -1169,9 +1168,9 @@ namespace amal
     template <typename Curve, typename OutputIt, typename Workspace, typename Projection, typename Tolerance>
     inline OutputIt curve_flatten_projected_with_workspace(const Curve &curve, OutputIt output, Workspace &workspace,
                                                            Projection projection, Tolerance tolerance,
-                                                           std::uint32_t max_depth = 12u)
+                                                           u32 max_depth = 12u)
     {
-        for (std::size_t i = 0u; i < curve.segment_count(); ++i)
+        for (size_t i = 0u; i < curve.segment_count(); ++i)
             output = bezier_flatten_projected_with_workspace(curve_segment(curve, i), output, workspace, projection,
                                                              tolerance, max_depth, i == 0u);
         return output;
@@ -1179,7 +1178,7 @@ namespace amal
 
     template <typename Curve, typename OutputIt, typename Workspace, typename Tolerance>
     inline OutputIt curve_flatten_with_workspace(const Curve &curve, OutputIt output, Workspace &workspace,
-                                                 Tolerance tolerance, std::uint32_t max_depth = 12u)
+                                                 Tolerance tolerance, u32 max_depth = 12u)
     {
         return curve_flatten_projected_with_workspace(curve, output, workspace, detail::identity_projection{},
                                                       tolerance, max_depth);
@@ -1187,11 +1186,11 @@ namespace amal
 
     template <typename Curve>
     inline bezier_scalar_t<typename Curve::point_type> curve_approximate_length(const Curve &curve,
-                                                                                std::uint32_t steps = 32u)
+                                                                                u32 steps = 32u)
     {
         using scalar = bezier_scalar_t<typename Curve::point_type>;
         scalar result = scalar(0);
-        for (std::size_t i = 0u; i < curve.segment_count(); ++i)
+        for (size_t i = 0u; i < curve.segment_count(); ++i)
             result += bezier_approximate_length(curve_segment(curve, i), steps);
         return result;
     }

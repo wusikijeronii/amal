@@ -1,6 +1,7 @@
 #pragma once
 
-#include <cmath>
+#include <acul/type_traits.hpp>
+#include <acul/math.hpp>
 #include "../fwd/vector.hpp"
 #include "../type_info.hpp"
 
@@ -185,7 +186,7 @@ namespace amal
     template <length_t N, typename T, bool aligned, typename U>
     inline constexpr AMAL_VEC_SELF &operator%=(AMAL_VEC_SELF &lhs, U scalar)
     {
-        if constexpr (std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T>)
         {
             lhs.x %= static_cast<T>(scalar);
             lhs.y %= static_cast<T>(scalar);
@@ -194,10 +195,10 @@ namespace amal
         }
         else
         {
-            lhs.x = std::fmod(lhs.x, static_cast<T>(scalar));
-            lhs.y = std::fmod(lhs.y, static_cast<T>(scalar));
-            if constexpr (N > 2) lhs.z = std::fmod(lhs.z, static_cast<T>(scalar));
-            if constexpr (N > 3) lhs.w = std::fmod(lhs.w, static_cast<T>(scalar));
+            lhs.x = acul::math::fmod(lhs.x, static_cast<T>(scalar));
+            lhs.y = acul::math::fmod(lhs.y, static_cast<T>(scalar));
+            if constexpr (N > 2) lhs.z = acul::math::fmod(lhs.z, static_cast<T>(scalar));
+            if constexpr (N > 3) lhs.w = acul::math::fmod(lhs.w, static_cast<T>(scalar));
         }
         return lhs;
     }
@@ -205,7 +206,7 @@ namespace amal
     template <length_t N, typename T, bool aligned, length_t NB, typename TB, bool AB>
     inline constexpr AMAL_VEC_SELF &operator%=(AMAL_VEC_SELF &lhs, AMAL_VEC(NB, TB, AB) const &rhs)
     {
-        if constexpr (std::is_integral_v<T> && std::is_integral_v<TB>)
+        if constexpr (acul::is_integral_v<T> && acul::is_integral_v<TB>)
         {
             lhs.x %= static_cast<T>(rhs.x);
             lhs.y %= static_cast<T>(rhs.y);
@@ -217,12 +218,12 @@ namespace amal
         }
         else
         {
-            lhs.x = std::fmod(lhs.x, static_cast<T>(rhs.x));
-            lhs.y = std::fmod(lhs.y, static_cast<T>(rhs.y));
+            lhs.x = acul::math::fmod(lhs.x, static_cast<T>(rhs.x));
+            lhs.y = acul::math::fmod(lhs.y, static_cast<T>(rhs.y));
             if constexpr (NB > 2)
             {
-                if constexpr (N > 2) lhs.z = std::fmod(lhs.z, static_cast<T>(rhs.z));
-                if constexpr (N > 3) lhs.w = std::fmod(lhs.w, static_cast<T>(rhs.w));
+                if constexpr (N > 2) lhs.z = acul::math::fmod(lhs.z, static_cast<T>(rhs.z));
+                if constexpr (N > 3) lhs.w = acul::math::fmod(lhs.w, static_cast<T>(rhs.w));
             }
         }
         return lhs;
@@ -231,7 +232,7 @@ namespace amal
     template <length_t N, typename T, bool aligned, typename U>
     inline constexpr AMAL_VEC_SELF &operator&=(AMAL_VEC_SELF &lhs, U scalar)
     {
-        if constexpr (std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T>)
         {
             lhs.x &= static_cast<T>(scalar);
             lhs.y &= static_cast<T>(scalar);
@@ -239,24 +240,24 @@ namespace amal
             if constexpr (N > 3) lhs.w &= static_cast<T>(scalar);
         }
         else
-            static_assert(std::is_integral_v<T>, "Bitwise AND not valid for floating-point types");
+            static_assert(acul::is_integral_v<T>, "Bitwise AND not valid for floating-point types");
         return lhs;
     }
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_REF_SIMD operator&=(AMAL_VEC_SELF &lhs, AMAL_VEC_SELF const &rhs)
     {
-        if constexpr (std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T>)
             lhs.s &= rhs.s;
         else
-            static_assert(std::is_integral_v<T>, "Bitwise AND not valid for floating-point types");
+            static_assert(acul::is_integral_v<T>, "Bitwise AND not valid for floating-point types");
         return lhs;
     }
 
     template <length_t N, typename T, bool aligned, length_t NB, typename TB, bool AB>
     inline constexpr AMAL_VEC_SELF &operator&=(AMAL_VEC_SELF &lhs, AMAL_VEC(NB, TB, AB) const &rhs)
     {
-        if constexpr (std::is_integral_v<T> && std::is_integral_v<TB>)
+        if constexpr (acul::is_integral_v<T> && acul::is_integral_v<TB>)
         {
             lhs.x &= static_cast<T>(rhs.x);
             lhs.y &= static_cast<T>(rhs.y);
@@ -267,7 +268,7 @@ namespace amal
             }
         }
         else
-            static_assert(std::is_integral_v<T> && std::is_integral_v<TB>,
+            static_assert(acul::is_integral_v<T> && acul::is_integral_v<TB>,
                           "Bitwise AND not valid for floating-point types");
         return lhs;
     }
@@ -275,7 +276,7 @@ namespace amal
     template <length_t N, typename T, bool aligned, typename U>
     inline constexpr AMAL_VEC_SELF &operator|=(AMAL_VEC_SELF &lhs, U scalar)
     {
-        if constexpr (std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T>)
         {
             lhs.x |= static_cast<T>(scalar);
             lhs.y |= static_cast<T>(scalar);
@@ -283,24 +284,24 @@ namespace amal
             if constexpr (N > 3) lhs.w |= static_cast<T>(scalar);
         }
         else
-            static_assert(std::is_integral_v<T>, "Bitwise OR not valid for floating-point types");
+            static_assert(acul::is_integral_v<T>, "Bitwise OR not valid for floating-point types");
         return lhs;
     }
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_REF_SIMD operator|=(AMAL_VEC_SELF &lhs, AMAL_VEC_SELF const &rhs)
     {
-        if constexpr (std::is_integral_v<T> && std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T> && acul::is_integral_v<T>)
             lhs.s |= rhs.s;
         else
-            static_assert(std::is_integral_v<T>, "Bitwise OR not valid for floating-point types");
+            static_assert(acul::is_integral_v<T>, "Bitwise OR not valid for floating-point types");
         return lhs;
     }
 
     template <length_t N, typename T, bool aligned, length_t NB, typename TB, bool AB>
     inline constexpr AMAL_VEC_SELF &operator|=(AMAL_VEC_SELF &lhs, AMAL_VEC(NB, TB, AB) const &rhs)
     {
-        if constexpr (std::is_integral_v<T> && std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T> && acul::is_integral_v<T>)
         {
             lhs.x |= static_cast<T>(rhs.x);
             lhs.y |= static_cast<T>(rhs.y);
@@ -311,7 +312,7 @@ namespace amal
             }
         }
         else
-            static_assert(std::is_integral_v<T> && std::is_integral_v<TB>,
+            static_assert(acul::is_integral_v<T> && acul::is_integral_v<TB>,
                           "Bitwise OR not valid for floating-point types");
         return lhs;
     }
@@ -319,7 +320,7 @@ namespace amal
     template <length_t N, typename T, bool aligned, typename U>
     inline constexpr AMAL_VEC_SELF &operator^=(AMAL_VEC_SELF &lhs, U scalar)
     {
-        if constexpr (std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T>)
         {
             lhs.x ^= static_cast<T>(scalar);
             lhs.y ^= static_cast<T>(scalar);
@@ -327,24 +328,24 @@ namespace amal
             if constexpr (N > 3) lhs.w ^= static_cast<T>(scalar);
         }
         else
-            static_assert(std::is_integral_v<T>, "Bitwise XOR not valid for floating-point types");
+            static_assert(acul::is_integral_v<T>, "Bitwise XOR not valid for floating-point types");
         return lhs;
     }
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_REF_SIMD operator^=(AMAL_VEC_SELF &lhs, AMAL_VEC_SELF const &rhs)
     {
-        if constexpr (std::is_integral_v<T> && std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T> && acul::is_integral_v<T>)
             lhs.s ^= rhs.s;
         else
-            static_assert(std::is_integral_v<T>, "Bitwise XOR not valid for floating-point types");
+            static_assert(acul::is_integral_v<T>, "Bitwise XOR not valid for floating-point types");
         return lhs;
     }
 
     template <length_t N, typename T, bool aligned, length_t NB, typename TB, bool AB>
     inline constexpr AMAL_VEC_SELF &operator^=(AMAL_VEC_SELF &lhs, AMAL_VEC(NB, TB, AB) const &rhs)
     {
-        if constexpr (std::is_integral_v<T> && std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T> && acul::is_integral_v<T>)
         {
             lhs.x |= static_cast<T>(rhs.x);
             lhs.y |= static_cast<T>(rhs.y);
@@ -355,7 +356,7 @@ namespace amal
             }
         }
         else
-            static_assert(std::is_integral_v<T> && std::is_integral_v<TB>,
+            static_assert(acul::is_integral_v<T> && acul::is_integral_v<TB>,
                           "Bitwise XOR not valid for floating-point types");
         return lhs;
     }
@@ -363,7 +364,7 @@ namespace amal
     template <length_t N, typename T, bool aligned, typename U>
     inline constexpr AMAL_VEC_SELF &operator<<=(AMAL_VEC_SELF &lhs, U scalar)
     {
-        if constexpr (std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T>)
         {
             lhs.x <<= static_cast<T>(scalar);
             lhs.y <<= static_cast<T>(scalar);
@@ -371,24 +372,24 @@ namespace amal
             if constexpr (N > 3) lhs.w <<= static_cast<T>(scalar);
         }
         else
-            static_assert(std::is_integral_v<T>, "Bitwise SHIFT LEFT not valid for floating-point types");
+            static_assert(acul::is_integral_v<T>, "Bitwise SHIFT LEFT not valid for floating-point types");
         return lhs;
     }
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_REF_SIMD operator<<=(AMAL_VEC_SELF &lhs, AMAL_VEC_SELF const &rhs)
     {
-        if constexpr (std::is_integral_v<T> && std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T> && acul::is_integral_v<T>)
             lhs.s <<= rhs.s;
         else
-            static_assert(std::is_integral_v<T>, "Bitwise SHIFT LEFT not valid for floating-point types");
+            static_assert(acul::is_integral_v<T>, "Bitwise SHIFT LEFT not valid for floating-point types");
         return lhs;
     }
 
     template <length_t N, typename T, bool aligned, length_t NB, typename TB, bool AB>
     inline constexpr AMAL_VEC_SELF &operator<<=(AMAL_VEC_SELF &lhs, AMAL_VEC(NB, TB, AB) const &rhs)
     {
-        if constexpr (std::is_integral_v<T> && std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T> && acul::is_integral_v<T>)
         {
             lhs.x <<= static_cast<T>(rhs.x);
             lhs.y <<= static_cast<T>(rhs.y);
@@ -399,7 +400,7 @@ namespace amal
             }
         }
         else
-            static_assert(std::is_integral_v<T> && std::is_integral_v<TB>,
+            static_assert(acul::is_integral_v<T> && acul::is_integral_v<TB>,
                           "Bitwise OR not valid for floating-point types");
         return lhs;
     }
@@ -407,7 +408,7 @@ namespace amal
     template <length_t N, typename T, bool aligned, typename U>
     inline constexpr AMAL_VEC_SELF &operator>>=(AMAL_VEC_SELF &lhs, U scalar)
     {
-        if constexpr (std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T>)
         {
             lhs.x >>= static_cast<T>(scalar);
             lhs.y >>= static_cast<T>(scalar);
@@ -415,24 +416,24 @@ namespace amal
             if constexpr (N > 3) lhs.w >>= static_cast<T>(scalar);
         }
         else
-            static_assert(std::is_integral_v<T>, "Bitwise SHIFT RIGHT not valid for floating-point types");
+            static_assert(acul::is_integral_v<T>, "Bitwise SHIFT RIGHT not valid for floating-point types");
         return lhs;
     }
 
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_REF_SIMD operator>>=(AMAL_VEC_SELF &lhs, AMAL_VEC_SELF const &rhs)
     {
-        if constexpr (std::is_integral_v<T> && std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T> && acul::is_integral_v<T>)
             lhs.s >>= rhs.s;
         else
-            static_assert(std::is_integral_v<T>, "Bitwise SHIFT RIGHT not valid for floating-point types");
+            static_assert(acul::is_integral_v<T>, "Bitwise SHIFT RIGHT not valid for floating-point types");
         return lhs;
     }
 
     template <length_t N, typename T, bool aligned, length_t NB, typename TB, bool AB>
     inline constexpr AMAL_VEC_SELF &operator>>=(AMAL_VEC_SELF &lhs, AMAL_VEC(NB, TB, AB) const &rhs)
     {
-        if constexpr (std::is_integral_v<T> && std::is_integral_v<T>)
+        if constexpr (acul::is_integral_v<T> && acul::is_integral_v<T>)
         {
             lhs.x >>= static_cast<T>(rhs.x);
             lhs.y >>= static_cast<T>(rhs.y);
@@ -443,7 +444,7 @@ namespace amal
             }
         }
         else
-            static_assert(std::is_integral_v<T> && std::is_integral_v<TB>,
+            static_assert(acul::is_integral_v<T> && acul::is_integral_v<TB>,
                           "Bitwise SHIFT RIGHT not valid for floating-point types");
         return lhs;
     }

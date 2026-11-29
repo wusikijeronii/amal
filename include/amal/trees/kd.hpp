@@ -1,11 +1,11 @@
 #pragma once
 
+#include <acul/array.hpp>
+#include <acul/limits.hpp>
+#include <acul/type_traits.hpp>
+#include <acul/algorithm.hpp>
+#include <acul/utility.hpp>
 #include <acul/vector.hpp>
-#include <algorithm>
-#include <array>
-#include <limits>
-#include <type_traits>
-#include <utility>
 #include "../common.hpp"
 #include "../detail/fwd/kd.hpp"
 #include "../geometric.hpp"
@@ -20,19 +20,19 @@ namespace amal
         static constexpr bool uses_vec = N >= 2 && N <= 4;
 
     public:
-        using point_type = std::conditional_t<uses_vec, vec<N, T, Aligned>, std::array<T, N>>;
-        using distance_type = std::conditional_t<std::is_floating_point_v<T> && (sizeof(T) > sizeof(float)), T, float>;
+        using point_type = acul::conditional_t<uses_vec, vec<N, T, Aligned>, acul::array<T, N>>;
+        using distance_type = acul::conditional_t<acul::is_floating_point_v<T> && (sizeof(T) > sizeof(float)), T, float>;
         using point_list = acul::vector<point_type>;
 
         void build(point_list points)
         {
-            _points = std::move(points);
+            _points = acul::move(points);
             if (!_points.empty()) partition(_points.begin(), _points.end(), 0);
         }
 
         // Returns limit if the tree has no point closer than sqrt(limit).
         distance_type nearest_distance_squared(
-            const point_type &point, distance_type limit = std::numeric_limits<distance_type>::infinity()) const
+            const point_type &point, distance_type limit = acul::numeric_limits<distance_type>::infinity()) const
         {
             if (!_points.empty()) nearest(_points.begin(), _points.end(), 0, point, limit);
             return limit;
@@ -47,7 +47,7 @@ namespace amal
         {
             if (last - first < 2) return;
             auto middle = first + (last - first) / 2;
-            std::nth_element(first, middle, last, [axis](const point_type &a, const point_type &b) {
+            acul::nth_element(first, middle, last, [axis](const point_type &a, const point_type &b) {
                 return a[axis] < b[axis];
             });
             const length_t next = (axis + 1) % N;

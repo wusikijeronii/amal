@@ -1,19 +1,22 @@
 #pragma once
 
+#include <acul/hash/utils.hpp>
+#include <acul/limits.hpp>
+#include <acul/type_traits.hpp>
+#include <acul/scalars.hpp>
+#include <acul/utility.hpp>
 #include <amal/detail/vec2.hpp>
 #include <amal/detail/vec3.hpp>
 #include <amal/detail/vec4.hpp>
 #include <amal/detail/vector/operators.hpp>
-#include <functional>
-#include <utility>
 
 #ifndef AMAL_DETAIL_SPLAT_VEC_DEFINED
     #define AMAL_DETAIL_SPLAT_VEC_DEFINED
 
 namespace amal::detail
 {
-    template <length_t N, typename T, bool A, std::size_t... I>
-    constexpr amal::vec<N, T, A> splat_vec_impl(const T &v, std::index_sequence<I...>)
+    template <length_t N, typename T, bool A, size_t... I>
+    constexpr amal::vec<N, T, A> splat_vec_impl(const T &v, acul::index_sequence<I...>)
     {
         (void)sizeof...(I);
         return amal::vec<N, T, A>{(static_cast<void>(I), v)...};
@@ -22,7 +25,7 @@ namespace amal::detail
     template <length_t N, typename T, bool A>
     constexpr amal::vec<N, T, A> splat_vec(const T &v)
     {
-        return splat_vec_impl<N, T, A>(v, std::make_index_sequence<N>{});
+        return splat_vec_impl<N, T, A>(v, acul::make_index_sequence<N>{});
     }
 } // namespace amal::detail
 #endif // AMAL_DETAIL_SPLAT_VEC_DEFINED
@@ -32,7 +35,7 @@ namespace std
     template <amal::length_t N, typename T, bool aligned>
     class numeric_limits<amal::vec<N, T, aligned>>
     {
-        using base = std::numeric_limits<T>;
+        using base = acul::numeric_limits<T>;
 
     public:
         static constexpr bool is_specialized = base::is_specialized;
@@ -49,7 +52,7 @@ namespace std
         static constexpr bool traps = base::traps;
         static constexpr bool tinyness_before = base::tinyness_before;
 
-        static constexpr std::float_round_style round_style = base::round_style;
+        static constexpr acul::float_round_style round_style = base::round_style;
 
         static constexpr int digits = base::digits;
         static constexpr int digits10 = base::digits10;
@@ -106,13 +109,13 @@ namespace std
     template <typename T, bool aligned>
     struct hash<amal::vec<2, T, aligned>>
     {
-        [[nodiscard]] std::size_t operator()(const amal::vec<2, T, aligned> &k) const noexcept
+        [[nodiscard]] size_t operator()(const amal::vec<2, T, aligned> &k) const noexcept
         {
-            if constexpr (std::is_integral_v<T>)
-                return ((std::hash<T>()(k.x) ^ (std::hash<T>()(k.y) << 1)) >> 1);
+            if constexpr (acul::is_integral_v<T>)
+                return ((acul::hash<T>()(k.x) ^ (acul::hash<T>()(k.y) << 1)) >> 1);
             else
             {
-                std::hash<T> hasher{};
+                acul::hash<T> hasher{};
                 size_t h1 = hasher(k.x);
                 size_t h2 = hasher(k.y);
                 return h1 ^ (h2 << 1);
@@ -123,13 +126,13 @@ namespace std
     template <typename T, bool aligned>
     struct hash<amal::vec<3, T, aligned>>
     {
-        [[nodiscard]] std::size_t operator()(const amal::vec<3, T, aligned> &k) const noexcept
+        [[nodiscard]] size_t operator()(const amal::vec<3, T, aligned> &k) const noexcept
         {
-            if constexpr (std::is_integral_v<T>)
-                return ((std::hash<int>()(k.x) ^ (std::hash<int>()(k.y) << 1)) >> 1) ^ (std::hash<int>()(k.z) << 1);
+            if constexpr (acul::is_integral_v<T>)
+                return ((acul::hash<int>()(k.x) ^ (acul::hash<int>()(k.y) << 1)) >> 1) ^ (acul::hash<int>()(k.z) << 1);
             else
             {
-                std::hash<T> hasher{};
+                acul::hash<T> hasher{};
                 size_t h1 = hasher(k.x);
                 size_t h2 = hasher(k.y);
                 size_t h3 = hasher(k.z);
@@ -141,14 +144,14 @@ namespace std
     template <typename T, bool aligned>
     struct hash<amal::vec<4, T, aligned>>
     {
-        [[nodiscard]] std::size_t operator()(const amal::vec<4, T, aligned> &k) const noexcept
+        [[nodiscard]] size_t operator()(const amal::vec<4, T, aligned> &k) const noexcept
         {
-            if constexpr (std::is_integral_v<T>)
-                return ((std::hash<int>()(k.x) ^ (std::hash<int>()(k.y) << 1)) >> 1) ^ (std::hash<int>()(k.z) << 1) ^
-                       (std::hash<int>()(k.w) << 2);
+            if constexpr (acul::is_integral_v<T>)
+                return ((acul::hash<int>()(k.x) ^ (acul::hash<int>()(k.y) << 1)) >> 1) ^ (acul::hash<int>()(k.z) << 1) ^
+                       (acul::hash<int>()(k.w) << 2);
             else
             {
-                std::hash<T> hasher{};
+                acul::hash<T> hasher{};
                 size_t h1 = hasher(k.x);
                 size_t h2 = hasher(k.y);
                 size_t h3 = hasher(k.z);

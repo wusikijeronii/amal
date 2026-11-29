@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cmath>
+#include <acul/math.hpp>
 #include "../type_info.hpp"
 #include "geometric.hpp"
 
@@ -950,8 +950,8 @@ namespace amal::detail
     inline void rotate(__m256d_u const (&m)[4], double angle, __m256d_u const &axis4, __m256d_u (&out)[4])
     {
         const __m256d one = _mm256_set1_pd(1.0);
-        const __m256d c = _mm256_set1_pd(std::cos(angle));
-        const __m256d s = _mm256_set1_pd(std::sin(angle));
+        const __m256d c = _mm256_set1_pd(acul::math::cos(angle));
+        const __m256d s = _mm256_set1_pd(acul::math::sin(angle));
 
         const __m256d sq = _mm256_mul_pd(axis4, axis4);
         const __m256d dot = _mm256_add_pd(sq, _mm256_permute4x64_pd(sq, _MM_SHUFFLE(1, 2, 0, 3)));

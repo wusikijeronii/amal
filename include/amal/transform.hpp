@@ -1,5 +1,7 @@
 #pragma once
 
+#include <acul/limits.hpp>
+#include <acul/type_traits.hpp>
 #include "geometric.hpp"
 #include "matrix.hpp"
 
@@ -12,8 +14,8 @@ namespace amal
             is_simd_enabled_v<typename mat<4, 4, T, true>::simd_type::value_type> &&
             is_simd_enabled_v<typename vec<N, T, aligned>::simd_type::value_type>;
 
-#define AMAL_MAT4_SIMD(N)   std::enable_if_t<detail::is_mat4_nvec_simdable<N, T, aligned>, mat4>
-#define AMAL_MAT4_NOSIMD(N) std::enable_if_t<!detail::is_mat4_nvec_simdable<N, T, aligned>, mat4>
+#define AMAL_MAT4_SIMD(N)   acul::enable_if_t<detail::is_mat4_nvec_simdable<N, T, aligned>, mat4>
+#define AMAL_MAT4_NOSIMD(N) acul::enable_if_t<!detail::is_mat4_nvec_simdable<N, T, aligned>, mat4>
     } // namespace detail
 
     template <typename T, bool aligned>
@@ -394,7 +396,7 @@ namespace amal
     template <typename T>
     inline AMAL_CONSTEXPR mat4 perspective_rh_zo(T fovy, T aspect, T z_near, T z_far)
     {
-        assert(abs(aspect - std::numeric_limits<T>::epsilon()) > static_cast<T>(0));
+        assert(abs(aspect - acul::numeric_limits<T>::epsilon()) > static_cast<T>(0));
         T const tan_half_fovy = tan(fovy / static_cast<T>(2));
 
         mat4 r(static_cast<T>(0));
@@ -409,7 +411,7 @@ namespace amal
     template <typename T>
     inline AMAL_CONSTEXPR mat4 perspective_rh_no(T fovy, T aspect, T z_near, T z_far)
     {
-        assert(abs(aspect - std::numeric_limits<T>::epsilon()) > static_cast<T>(0));
+        assert(abs(aspect - acul::numeric_limits<T>::epsilon()) > static_cast<T>(0));
         T const tan_half_fovy = tan(fovy / static_cast<T>(2));
 
         mat4 r(static_cast<T>(0));
@@ -424,7 +426,7 @@ namespace amal
     template <typename T>
     inline AMAL_CONSTEXPR mat4 perspective_lh_zo(T fovy, T aspect, T z_near, T z_far)
     {
-        assert(abs(aspect - std::numeric_limits<T>::epsilon()) > static_cast<T>(0));
+        assert(abs(aspect - acul::numeric_limits<T>::epsilon()) > static_cast<T>(0));
         T const tan_half_fovy = tan(fovy / static_cast<T>(2));
 
         mat4 r(static_cast<T>(0));
@@ -439,7 +441,7 @@ namespace amal
     template <typename T>
     inline AMAL_CONSTEXPR mat4 perspective_lh_no(T fovy, T aspect, T z_near, T z_far)
     {
-        assert(abs(aspect - std::numeric_limits<T>::epsilon()) > static_cast<T>(0));
+        assert(abs(aspect - acul::numeric_limits<T>::epsilon()) > static_cast<T>(0));
         T const tan_half_fovy = tan(fovy / static_cast<T>(2));
 
         mat4 r(static_cast<T>(0));
@@ -543,7 +545,7 @@ namespace amal
 
     // @ref: Infinite projection matrix: http://www.terathon.com/gdc07_lengyel.pdf
     template <typename T>
-    inline constexpr mat4 perspective_infinite(T fovy, T aspect, T z_near, T ep = std::numeric_limits<T>::epsilon())
+    inline constexpr mat4 perspective_infinite(T fovy, T aspect, T z_near, T ep = acul::numeric_limits<T>::epsilon())
     {
 #if defined(AMAL_CLIP_SPACE_LH)
     #if defined(AMAL_CLIP_SPACE_NO)

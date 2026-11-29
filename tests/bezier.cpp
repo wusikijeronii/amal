@@ -1,3 +1,6 @@
+#include <acul/iterator.hpp>
+#include <acul/scalars.hpp>
+#include <acul/utility.hpp>
 #include <amal/bezier.hpp>
 
 #ifdef near
@@ -39,7 +42,7 @@ void test_bezier()
         assert(near(bezier_evaluate(curve, 0.5f), {1.5f, 1.5f}));
         assert(near(bezier_derivative(curve, 0.0f), (curve.p1 - curve.p0) * 3.0f));
 
-        for (std::uint32_t i = 0u; i <= 20u; ++i)
+        for (u32 i = 0u; i <= 20u; ++i)
         {
             const float t = static_cast<float>(i) / 20.0f;
             assert(near(bezier_evaluate_unchecked(curve, t), bezier_evaluate(curve, t)));
@@ -49,7 +52,7 @@ void test_bezier()
 
         const auto halves = bezier_split(curve, 0.35f);
         assert(near(halves.left.p3, halves.right.p0));
-        for (std::uint32_t i = 0u; i <= 20u; ++i)
+        for (u32 i = 0u; i <= 20u; ++i)
         {
             const float t = static_cast<float>(i) / 20.0f;
             if (t <= 0.35f) assert(near(bezier_evaluate(curve, t), bezier_evaluate(halves.left, t / 0.35f), 2e-4f));
@@ -82,7 +85,7 @@ void test_bezier()
         curve.points[1].handle_out = original_second.p1;
         assert(curve_insert_point_preserving_shape(curve, 0u, 0.4f));
         assert(curve.points.size() == 4u);
-        for (std::uint32_t i = 0u; i <= 20u; ++i)
+        for (u32 i = 0u; i <= 20u; ++i)
         {
             const float t = static_cast<float>(i) / 20.0f;
             const vec2 expected = bezier_evaluate(original_first, t);
@@ -125,7 +128,7 @@ void test_bezier()
         const auto original = curve_segment(interpolated, 0u);
         assert(!curve_is_segment_linear(interpolated, 0u));
         assert(curve_insert_point_auto(interpolated, 0u, 0.4f));
-        for (std::uint32_t i = 0u; i <= 20u; ++i)
+        for (u32 i = 0u; i <= 20u; ++i)
         {
             const float t = static_cast<float>(i) / 20.0f;
             const vec2 expected = bezier_evaluate(original, t);
@@ -143,7 +146,7 @@ void test_bezier()
         assert(near(bezier_approximate_length(line), 3.0f));
 
         acul::vector<vec2> flattened;
-        bezier_flatten(line, std::back_inserter(flattened), 0.01f);
+        bezier_flatten(line, acul::back_inserter(flattened), 0.01f);
         assert(flattened.size() == 2u);
         assert(near(flattened.front(), line.p0));
         assert(near(flattened.back(), line.p3));
@@ -159,14 +162,14 @@ void test_bezier()
         assert(near(curve.points.back().position, original));
 
         acul::vector<vec2> samples;
-        assert(curve_sample(curve, std::back_inserter(samples), 8u));
+        assert(curve_sample(curve, acul::back_inserter(samples), 8u));
         assert(samples.size() == 9u);
     }
 
     {
         bezier_curve2 curve;
         const vec2 points[] = {{0.0f, 0.0f}, {2.0f, 1.0f}, {4.0f, 0.0f}};
-        curve_append_points(curve, std::begin(points), std::end(points), bezier_interpolation::smooth);
+        curve_append_points(curve, acul::begin(points), acul::end(points), bezier_interpolation::smooth);
         assert(curve.points.size() == 3u);
         assert(curve.segment_count() == 2u);
 
@@ -175,7 +178,7 @@ void test_bezier()
         assert(location.segment_index < curve.segment_count());
 
         acul::vector<vec2> flattened;
-        assert(curve_flatten(curve, std::back_inserter(flattened), 0.05f));
+        assert(curve_flatten(curve, acul::back_inserter(flattened), 0.05f));
         assert(flattened.size() >= 3u);
         const float old_length = curve_approximate_length(curve);
         curve_translate(curve, vec2{10.0f, -3.0f});
@@ -196,11 +199,11 @@ void test_bezier()
         auto curve = make_test_curve();
         bezier_flatten_workspace2 workspace;
         acul::vector<vec2> world_points;
-        curve_flatten_with_workspace(curve, std::back_inserter(world_points), workspace, 0.05f);
+        curve_flatten_with_workspace(curve, acul::back_inserter(world_points), workspace, 0.05f);
 
         acul::vector<vec2> screen_points;
         const auto projection = [](const vec2 &point) { return vec2{point.x, point.y * 100.0f}; };
-        curve_flatten_projected_with_workspace(curve, std::back_inserter(screen_points), workspace, projection, 0.05f);
+        curve_flatten_projected_with_workspace(curve, acul::back_inserter(screen_points), workspace, projection, 0.05f);
         assert(screen_points.size() > world_points.size());
         assert(near(screen_points.front(), curve.points.front().position));
         assert(near(screen_points.back(), curve.points.back().position));
@@ -226,13 +229,13 @@ void test_bezier()
         assert(near(curve_evaluate_at_distance(curve, table, 5.0f), {3.0f, 2.0f, 0.0f}, 1e-3f));
 
         acul::vector<vec3> uniform_samples;
-        curve_sample_uniform(curve, table, std::back_inserter(uniform_samples), 1000u);
+        curve_sample_uniform(curve, table, acul::back_inserter(uniform_samples), 1000u);
         assert(uniform_samples.size() == 1000u);
         assert(near(uniform_samples.front(), curve.points.front().position));
         assert(near(uniform_samples.back(), curve.points.back().position));
 
         acul::vector<vec3> spaced_samples;
-        curve_sample_by_spacing(curve, table, std::back_inserter(spaced_samples), 2.0f);
+        curve_sample_by_spacing(curve, table, acul::back_inserter(spaced_samples), 2.0f);
         assert(spaced_samples.size() == 5u);
         assert(near(spaced_samples.back(), curve.points.back().position));
 
@@ -251,7 +254,7 @@ void test_bezier()
 
     {
         bezier_curve3 curve;
-        for (std::uint32_t i = 0u; i < 1000u; ++i) curve_append_point(curve, vec3{static_cast<float>(i), 0.0f, 0.0f});
+        for (u32 i = 0u; i < 1000u; ++i) curve_append_point(curve, vec3{static_cast<float>(i), 0.0f, 0.0f});
         assert(curve.points.size() == 1000u);
         assert(curve.segment_count() == 999u);
 

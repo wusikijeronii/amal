@@ -1,14 +1,12 @@
 #pragma once
 
+#include <acul/array.hpp>
+#include <acul/limits.hpp>
+#include <acul/span.hpp>
+#include <acul/scalars.hpp>
+#include <acul/algorithm.hpp>
+#include <acul/utility.hpp>
 #include <acul/vector.hpp>
-#include <algorithm>
-#include <array>
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-#include <numeric>
-#include <span>
-#include <utility>
 #include "../common.hpp"
 
 namespace amal
@@ -35,9 +33,9 @@ namespace amal
     // CPU tree. Slots returned by insert remain valid until erased or the tree is built again.
     class bvh
     {
-        using index = std::uint32_t;
+        using index = u32;
     public:
-        static constexpr index invalid = std::numeric_limits<index>::max();
+        static constexpr index invalid = acul::numeric_limits<index>::max();
         struct primitive { bvh_bounds bounds; index id; };
         using primitive_list = acul::vector<primitive>;
 
@@ -62,7 +60,7 @@ namespace amal
         [[nodiscard]] bool build(primitive_list items)
         {
             if (items.size() >= invalid) return false;
-            _items = std::move(items);
+            _items = acul::move(items);
             _owners.resize(_items.size());
             _nodes.clear();
             _free_nodes.clear();
@@ -70,7 +68,7 @@ namespace amal
             _root = invalid;
             if (_items.empty()) return true;
             acul::vector<index> order(_items.size());
-            std::iota(order.begin(), order.end(), 0u);
+            acul::iota(order.begin(), order.end(), 0u);
             _root = partition({order.data(), order.size()}, invalid);
             return true;
         }
@@ -104,8 +102,8 @@ namespace amal
             }
             if (_nodes[i].count == capacity)
             {
-                std::array<index, capacity + 1> slots;
-                std::copy_n(_nodes[i].links.begin(), capacity, slots.begin());
+                acul::array<index, capacity + 1> slots;
+                acul::copy_n(_nodes[i].links.begin(), capacity, slots.begin());
                 slots.back() = slot;
                 branch(i, slots);
             }
@@ -122,7 +120,7 @@ namespace amal
         {
             const auto i = _owners[slot];
             auto &leaf = _nodes[i];
-            auto entry = std::find(leaf.links.begin(), leaf.links.begin() + leaf.count, slot);
+            auto entry = acul::find(leaf.links.begin(), leaf.links.begin() + leaf.count, slot);
             *entry = leaf.links[leaf.count - 1];
             --leaf.count;
             _owners[slot] = invalid;
@@ -163,7 +161,7 @@ namespace amal
         }
 
         template <typename Bounds>
-        void refit(std::span<const index> slots, Bounds read)
+        void refit(acul::span<const index> slots, Bounds read)
         {
             for (auto slot : slots)
             {
@@ -185,7 +183,7 @@ namespace amal
         struct node
         {
             bvh_bounds box{vec3(0.f), vec3(0.f)};
-            std::array<index, capacity> links{}; // Primitive slots in leaves, two children in branches.
+            acul::array<index, capacity> links{}; // Primitive slots in leaves, two children in branches.
             index parent = invalid, count = 0, height = 0;
             bool dirty = false;
         };
@@ -214,7 +212,7 @@ namespace amal
             return i;
         }
 
-        index partition(std::span<index> slots, index parent)
+        index partition(acul::span<index> slots, index parent)
         {
             const auto i = allocate(parent);
             if (slots.size() > capacity) branch(i, slots);
@@ -222,14 +220,14 @@ namespace amal
             {
                 auto &n = _nodes[i];
                 n.count = static_cast<index>(slots.size());
-                std::copy(slots.begin(), slots.end(), n.links.begin());
+                acul::copy(slots.begin(), slots.end(), n.links.begin());
                 for (auto slot : slots) _owners[slot] = i;
             }
             refresh(i);
             return i;
         }
 
-        void branch(index i, std::span<index> slots)
+        void branch(index i, acul::span<index> slots)
         {
             auto box = _items[slots.front()].bounds;
             for (auto s : slots.subspan(1)) box.include(_items[s].bounds);
@@ -241,7 +239,7 @@ namespace amal
                 return float(b.min[axis]) + float(b.max[axis]);
             };
             auto half = slots.size() / 2;
-            std::nth_element(slots.begin(), slots.begin() + half, slots.end(),
+            acul::nth_element(slots.begin(), slots.begin() + half, slots.end(),
                              [&](index a, index b) { return center(a) < center(b); });
             const auto a = partition(slots.first(half), i);
             const auto b = partition(slots.subspan(half), i);
@@ -299,7 +297,7 @@ namespace amal
             if (side < 0) return;
             auto p = n.links[side];
             auto &lift = _nodes[p].links[child], &uncle = n.links[1 - side];
-            std::swap(lift, uncle);
+            acul::swap(lift, uncle);
             _nodes[lift].parent = p;
             _nodes[uncle].parent = i;
             refresh(p);
@@ -315,8 +313,8 @@ namespace amal
             if (!a.count || !b.count || a.count + b.count > capacity) return;
             n.count = a.count + b.count;
             n.height = 0;
-            std::copy_n(a.links.begin(), a.count, n.links.begin());
-            std::copy_n(b.links.begin(), b.count, n.links.begin() + a.count);
+            acul::copy_n(a.links.begin(), a.count, n.links.begin());
+            acul::copy_n(b.links.begin(), b.count, n.links.begin() + a.count);
             for (index j = 0; j < n.count; ++j) _owners[n.links[j]] = i;
             _free_nodes.push_back(left);
             _free_nodes.push_back(right);

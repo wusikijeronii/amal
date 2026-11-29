@@ -1,5 +1,6 @@
 #pragma once
 
+#include <acul/type_traits.hpp>
 #include "../type_info.hpp"
 
 #if defined(AMAL_FORCE_HALF_PRECISION)
@@ -54,12 +55,12 @@ namespace amal
     using ivec4 = vec<4, int, true>;
 
     template <typename T>
-    struct is_vector : std::false_type
+    struct is_vector : acul::false_type
     {
     };
 
     template <length_t N, typename T, bool aligned>
-    struct is_vector<vec<N, T, aligned>> : std::true_type
+    struct is_vector<vec<N, T, aligned>> : acul::true_type
     {
     };
 

@@ -1,6 +1,7 @@
 #pragma once
 
-#include <cmath>
+#include <acul/limits.hpp>
+#include <acul/math.hpp>
 #include <cstdint>
 #include <cstring>
 
@@ -28,17 +29,16 @@ namespace amal::detail
         if (builtin_isnan(value)) return hbits | AMAL_HALF_INVALID;
         if (builtin_isinf(value)) return hbits | 0x7C00;
         int exp;
-        std::frexp(value, &exp);
+        acul::math::frexp(value, &exp);
         if (exp > 15) return AMAL_HALF_OVERFLOW(hbits);
-        if (exp < -13)
-            value = std::ldexp(value, 25);
+        if (exp < -13) value = acul::math::ldexp(value, 25);
         else
         {
-            value = std::ldexp(value, 12 - exp);
+            value = acul::math::ldexp(value, 12 - exp);
             hbits |= ((exp + 13) << 10);
         }
-        T ival, frac = std::modf(value, &ival);
-        int m = std::abs(static_cast<int>(ival));
+        T ival, frac = acul::math::modf(value, &ival);
+        int m = acul::math::abs(static_cast<int>(ival));
         return round(hbits + (m >> 1), m & 1, frac != T());
     }
 
@@ -82,8 +82,7 @@ namespace amal::detail
 
         if (exp_h == 0) // zero / denorm
         {
-            if (mant_h == 0)
-                fbits = sign;
+            if (mant_h == 0) fbits = sign;
             else
             {
                 while ((mant_h & 0x0400) == 0)
@@ -98,8 +97,7 @@ namespace amal::detail
         }
         else if (exp_h == 0x1F) // Inf / NaN
             fbits = sign | 0x7F800000 | (mant_h << 13);
-        else
-            fbits = sign | ((exp_h + 112) << 23) | (mant_h << 13);
+        else fbits = sign | ((exp_h + 112) << 23) | (mant_h << 13);
 
         float out;
         memcpy(&out, &fbits, sizeof(out));
@@ -145,7 +143,7 @@ namespace amal::detail
             }
             if (Q)
             {
-                q &= (1 << (std::numeric_limits<int>::digits - 1)) - 1;
+                q &= (1 << (acul::numeric_limits<int>::digits - 1)) - 1;
                 if (!mx) return *quo = q, 0;
             }
             for (; mx < 0x400; mx <<= 1, --expy);
@@ -179,7 +177,7 @@ namespace amal::detail
 
     inline uint32 sign_mask(uint32 arg)
     {
-        static const int N = std::numeric_limits<uint32>::digits - 1;
+        static const int N = acul::numeric_limits<uint32>::digits - 1;
         return static_cast<int32>(arg) >> N;
     }
 

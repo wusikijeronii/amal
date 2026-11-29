@@ -1,6 +1,8 @@
 #pragma once
 
-#include <algorithm>
+#include <acul/type_traits.hpp>
+#include <acul/algorithm.hpp>
+#include <acul/math.hpp>
 #include "vector.hpp"
 #ifdef AMAL_SIMD_ENABLE
     #include "detail/simd/common.hpp"
@@ -9,8 +11,8 @@
 
 namespace amal
 {
-    using std::abs;
-    using std::isfinite;
+    using acul::math::abs;
+    using acul::math::isfinite;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD abs(AMAL_VEC_SELF const &v)
@@ -22,8 +24,8 @@ namespace amal
     template <length_t N, typename T, bool aligned>
     inline constexpr AMAL_VEC_VAL_NOSIMD abs(AMAL_NVEC(N) const &v)
     {
-        if constexpr (is_floating_point_v<T>) return detail::create_by_call(v, std::fabs);
-        else return detail::create_by_call(v, std::abs);
+        if constexpr (is_floating_point_v<T>) return detail::create_by_call(v, acul::math::fabs);
+        else return detail::create_by_call(v, acul::math::abs);
     }
 
 #ifdef AMAL_SIMD_ENABLE
@@ -31,7 +33,7 @@ namespace amal
     inline AMAL_VEC_VAL_SIMD mix(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y, AMAL_VEC(N, U, aligned) const &a)
     {
         using simd_t = typename AMAL_VEC(N, U, aligned)::simd_type::value_type;
-        if constexpr (std::is_same_v<U, bool>)
+        if constexpr (acul::is_same_v<U, bool>)
         {
             __v4si_u mask = {0, 0, 0, 0};
             for (length_t i = 0; i < N; ++i) mask[i] = a[i] ? -1 : 0;
@@ -50,7 +52,7 @@ namespace amal
     inline constexpr AMAL_VEC_VAL_NOSIMD mix(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y,
                                              AMAL_VEC(N, U, aligned) const &a)
     {
-        if constexpr (std::is_same_v<U, bool>)
+        if constexpr (acul::is_same_v<U, bool>)
         {
             AMAL_VEC_SELF r;
             for (length_t i = 0; i < x.length(); ++i) r[i] = a[i] ? y[i] : x[i];
@@ -60,17 +62,17 @@ namespace amal
     }
 
     template <length_t N, typename T, typename U, bool aligned>
-    inline constexpr std::enable_if_t<is_arithmetic_v<U>, AMAL_VEC_SELF> mix(AMAL_VEC_SELF const &x,
+    inline constexpr acul::enable_if_t<is_arithmetic_v<U>, AMAL_VEC_SELF> mix(AMAL_VEC_SELF const &x,
                                                                              AMAL_VEC_SELF const &y, U a)
     {
-        if constexpr (std::is_same_v<U, bool>) return a ? y : x;
+        if constexpr (acul::is_same_v<U, bool>) return a ? y : x;
         return mix(x, y, AMAL_VEC_SELF(a));
     }
 
     template <typename T, typename U>
-    inline constexpr std::enable_if_t<is_arithmetic_v<T> && is_arithmetic_v<U>, T> mix(T x, T y, U a)
+    inline constexpr acul::enable_if_t<is_arithmetic_v<T> && is_arithmetic_v<U>, T> mix(T x, T y, U a)
     {
-        if constexpr (std::is_same_v<U, bool>) return a ? y : x;
+        if constexpr (acul::is_same_v<U, bool>) return a ? y : x;
         const T ta = static_cast<T>(a);
         return x * (T(1) - ta) + y * ta;
     }
@@ -89,19 +91,19 @@ namespace amal
         else
         {
             T const shift(static_cast<T>(sizeof(T) * 8 - 1));
-            AMAL_VEC_SELF const y(vec<N, typename std::make_unsigned<T>::type, aligned>(-x) >>
-                                  typename std::make_unsigned<T>::type(shift));
+            AMAL_VEC_SELF const y(vec<N, typename acul::make_unsigned<T>::type, aligned>(-x) >>
+                                  typename acul::make_unsigned<T>::type(shift));
             return (x >> shift) | y;
         }
     }
 
     template <typename T>
-    inline constexpr std::enable_if_t<is_floating_point_v<T>, T> sign(T value)
+    inline constexpr acul::enable_if_t<is_floating_point_v<T>, T> sign(T value)
     {
         return (value > 0) ? T(1) : ((value < 0) ? T(-1) : T(0));
     }
 
-    using std::floor;
+    using acul::math::floor;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD floor(AMAL_VEC_SELF const &v)
@@ -114,10 +116,10 @@ namespace amal
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD floor(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::floor);
+        return detail::create_by_call(v, acul::math::floor);
     }
 
-    using std::round;
+    using acul::math::round;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD round(AMAL_VEC_SELF const &v)
@@ -130,10 +132,10 @@ namespace amal
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD round(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::round);
+        return detail::create_by_call(v, acul::math::round);
     }
 
-    using std::ceil;
+    using acul::math::ceil;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD ceil(AMAL_VEC_SELF const &v)
@@ -146,10 +148,10 @@ namespace amal
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD ceil(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::ceil);
+        return detail::create_by_call(v, acul::math::ceil);
     }
 
-    using std::trunc;
+    using acul::math::trunc;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD trunc(AMAL_VEC_SELF const &v)
@@ -162,7 +164,7 @@ namespace amal
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_NOSIMD trunc(AMAL_VEC_SELF const &v)
     {
-        return detail::create_by_call(v, std::trunc);
+        return detail::create_by_call(v, acul::math::trunc);
     }
 
     template <length_t N, typename T, bool aligned>
@@ -172,19 +174,19 @@ namespace amal
     }
 
     template <length_t N, typename T, typename U, bool aligned>
-    inline std::enable_if_t<is_arithmetic_v<U>, AMAL_VEC_SELF> mod(AMAL_VEC_SELF const &x, U scalar)
+    inline acul::enable_if_t<is_arithmetic_v<U>, AMAL_VEC_SELF> mod(AMAL_VEC_SELF const &x, U scalar)
     {
         return mod(x, AMAL_VEC_SELF(scalar));
     }
 
-    using std::modf;
+    using acul::math::modf;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF modf(AMAL_VEC_SELF const &x, AMAL_VEC_SELF &i)
     {
-        return detail::create_by_call(x, i, std::modf);
+        return detail::create_by_call(x, i, acul::math::modf);
     }
 
-    using std::fma;
+    using acul::math::fma;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD fma(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y, AMAL_VEC_SELF const &z)
@@ -265,7 +267,7 @@ namespace amal
         return AMAL_VEC_SELF(v.w);
     }
 
-    using std::min;
+    using acul::min;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD min(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
@@ -278,10 +280,10 @@ namespace amal
     inline constexpr AMAL_VEC_VAL_NOSIMD min(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
     {
         using PFN_min = const T &(*)(const T &, const T &);
-        return detail::create_by_call(x, y, (PFN_min)std::min<T>);
+        return detail::create_by_call(x, y, (PFN_min)acul::min<T>);
     }
 
-    using std::max;
+    using acul::max;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD max(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
@@ -294,17 +296,17 @@ namespace amal
     inline constexpr AMAL_VEC_VAL_NOSIMD max(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
     {
         using PFN_max = const T &(*)(const T &, const T &);
-        return detail::create_by_call(x, y, (PFN_max)std::max<T>);
+        return detail::create_by_call(x, y, (PFN_max)acul::max<T>);
     }
 
     template <length_t N, typename T, bool aligned, typename U>
-    inline constexpr std::enable_if_t<is_arithmetic_v<U>, AMAL_VEC_VAL_NOSIMD> max(AMAL_VEC_SELF const &x, U y)
+    inline constexpr acul::enable_if_t<is_arithmetic_v<U>, AMAL_VEC_VAL_NOSIMD> max(AMAL_VEC_SELF const &x, U y)
     {
         using PFN_max = const T &(*)(const T &, const T &);
         return detail::create_by_call(x, AMAL_VEC_SELF(y), (PFN_max)max<T>);
     }
 
-    using std::clamp;
+    using acul::clamp;
     template <length_t N, typename T, bool aligned>
     inline constexpr AMAL_VEC_SELF clamp(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &min_val,
                                          AMAL_VEC_SELF const &max_val)
@@ -313,7 +315,7 @@ namespace amal
     }
 
     template <length_t N, typename T, bool aligned, typename U>
-    inline std::enable_if_t<is_arithmetic_v<U>, AMAL_VEC_SELF> clamp(AMAL_VEC_SELF const &x, U min_val, U max_val)
+    inline acul::enable_if_t<is_arithmetic_v<U>, AMAL_VEC_SELF> clamp(AMAL_VEC_SELF const &x, U min_val, U max_val)
     {
         return clamp(x, AMAL_VEC_SELF(min_val), AMAL_VEC_SELF(max_val));
     }
@@ -325,7 +327,7 @@ namespace amal
     }
 
     template <length_t N, typename T, bool aligned, typename U>
-    inline std::enable_if_t<is_arithmetic_v<U>, AMAL_VEC_SELF> step(U edge, AMAL_VEC_SELF const &x)
+    inline acul::enable_if_t<is_arithmetic_v<U>, AMAL_VEC_SELF> step(U edge, AMAL_VEC_SELF const &x)
     {
         return step(AMAL_VEC_SELF(edge), x);
     }
@@ -333,7 +335,7 @@ namespace amal
     template <typename T>
     inline T smoothstep(T edge0, T edge1, T x)
     {
-        T const tmp(std::clamp((x - edge0) / (edge1 - edge0), static_cast<T>(0), static_cast<T>(1)));
+        T const tmp(acul::clamp((x - edge0) / (edge1 - edge0), static_cast<T>(0), static_cast<T>(1)));
         return tmp * tmp * (static_cast<T>(3) - static_cast<T>(2) * tmp);
     }
 
@@ -350,39 +352,39 @@ namespace amal
         return smoothstep(AMAL_VEC_SELF(edge0), AMAL_VEC_SELF(edge1), x);
     }
 
-    using std::isnan;
+    using acul::math::isnan;
     template <length_t N, typename T, bool aligned>
     inline AMAL_BVEC isnan(AMAL_VEC_SELF const &v)
     {
         AMAL_BVEC r(0);
-        for (length_t l = 0; l < v.length(); ++l) r[l] = std::isnan(v[l]);
+        for (length_t l = 0; l < v.length(); ++l) r[l] = acul::math::isnan(v[l]);
         return r;
     }
 
-    using std::isinf;
+    using acul::math::isinf;
     template <length_t N, typename T, bool aligned>
     inline AMAL_BVEC isinf(AMAL_VEC_SELF const &v)
     {
         AMAL_BVEC r(0);
-        for (length_t l = 0; l < v.length(); ++l) r[l] = std::isinf(v[l]);
+        for (length_t l = 0; l < v.length(); ++l) r[l] = acul::math::isinf(v[l]);
         return r;
     }
 
-    using std::frexp;
+    using acul::math::frexp;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF frexp(AMAL_VEC_SELF const &v, AMAL_IVEC &exp)
     {
         AMAL_VEC_SELF r(0);
-        for (length_t l = 0; l < v.length(); ++l) r[l] = std::frexp(v[l], &exp[l]);
+        for (length_t l = 0; l < v.length(); ++l) r[l] = acul::math::frexp(v[l], &exp[l]);
         return r;
     }
 
-    using std::ldexp;
+    using acul::math::ldexp;
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_SELF ldexp(AMAL_VEC_SELF const &v, AMAL_IVEC const &exp)
     {
         AMAL_VEC_SELF r(0);
-        for (length_t l = 0; l < v.length(); ++l) r[l] = std::ldexp(v[l], exp[l]);
+        for (length_t l = 0; l < v.length(); ++l) r[l] = acul::math::ldexp(v[l], exp[l]);
         return r;
     }
 } // namespace amal

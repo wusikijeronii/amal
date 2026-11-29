@@ -1,3 +1,4 @@
+#include <acul/math.hpp>
 #include <amal/trigonometric.hpp>
 #include <cstdio>
 
@@ -36,8 +37,8 @@ void test_trigonometric()
         vec3 v(0.0f, 0.5f, 1.0f);
         vec3 r = asin(v);
         assert(abs(r.x - 0.0f) < 1e-5f);
-        assert(abs(r.y - std::asin(0.5f)) < 1e-5f);
-        assert(abs(r.z - std::asin(1.0f)) < 1e-5f);
+        assert(abs(r.y - acul::math::asin(0.5f)) < 1e-5f);
+        assert(abs(r.z - acul::math::asin(1.0f)) < 1e-5f);
         printf("asin passed\n");
     }
 
@@ -45,7 +46,7 @@ void test_trigonometric()
         vec3 v(1.0f, 0.5f, 0.0f);
         vec3 r = acos(v);
         assert(abs(r.x - 0.0f) < 1e-5f);
-        assert(abs(r.y - std::acos(0.5f)) < 1e-5f);
+        assert(abs(r.y - acul::math::acos(0.5f)) < 1e-5f);
         assert(abs(r.z - half_pi<float>()) < 1e-5f);
         printf("acos passed\n");
     }
@@ -54,8 +55,8 @@ void test_trigonometric()
         vec3 v(0.0f, 1.0f, -1.0f);
         vec3 r = atan(v);
         assert(abs(r.x - 0.0f) < 1e-5f);
-        assert(abs(r.y - std::atan(1.0f)) < 1e-5f);
-        assert(abs(r.z - std::atan(-1.0f)) < 1e-5f);
+        assert(abs(r.y - acul::math::atan(1.0f)) < 1e-5f);
+        assert(abs(r.z - acul::math::atan(-1.0f)) < 1e-5f);
         printf("atan(vec) passed\n");
     }
 

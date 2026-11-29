@@ -1,7 +1,7 @@
 #pragma once
 
+#include <acul/type_traits.hpp>
 #include <cstring>
-#include <type_traits>
 #if defined(__SSE2__)
     #include <emmintrin.h>
     #include <xmmintrin.h>
@@ -102,33 +102,33 @@ namespace amal
 #endif
 
         template <typename V>
-        inline constexpr bool is_simd_enabled_v = !std::is_same_v<V, simd_disabled>;
+        inline constexpr bool is_simd_enabled_v = !acul::is_same_v<V, simd_disabled>;
 
         template <class T>
-        struct is_floating_point : public std::false_type
+        struct is_floating_point : public acul::false_type
         {
         };
 
         template <>
-        struct is_floating_point<float> : public std::true_type
+        struct is_floating_point<float> : public acul::true_type
         {
         };
         template <>
-        struct is_floating_point<double> : public std::true_type
+        struct is_floating_point<double> : public acul::true_type
         {
         };
         template <>
-        struct is_floating_point<long double> : public std::true_type
+        struct is_floating_point<long double> : public acul::true_type
         {
         };
         template <>
-        struct is_floating_point<half> : public std::true_type
+        struct is_floating_point<half> : public acul::true_type
         {
         };
     } // namespace detail
 
     template <class T>
-    struct is_floating_point : public detail::is_floating_point<std::__remove_cv_t<T>>
+    struct is_floating_point : public detail::is_floating_point<acul::remove_cv_t<T>>
     {
     };
 
@@ -137,7 +137,7 @@ namespace amal
 
     template <class T>
     struct is_arithmetic
-        : public std::integral_constant<bool, std::is_integral<T>::value || is_floating_point<T>::value>
+        : public acul::integral_constant<bool, acul::is_integral<T>::value || is_floating_point<T>::value>
     {
     };
 
@@ -145,13 +145,13 @@ namespace amal
     inline constexpr bool is_arithmetic_v = is_arithmetic<T>::value;
 
 #define AMAL_TYPE_SIMD(C, ...) \
-    std::enable_if_t<detail::is_simd_enabled_v<typename C::simd_type::value_type>, __VA_ARGS__>
+    acul::enable_if_t<detail::is_simd_enabled_v<typename C::simd_type::value_type>, __VA_ARGS__>
 #define AMAL_TYPE_NOSIMD(C, ...) \
-    std::enable_if_t<!detail::is_simd_enabled_v<typename C::simd_type::value_type>, __VA_ARGS__>
+    acul::enable_if_t<!detail::is_simd_enabled_v<typename C::simd_type::value_type>, __VA_ARGS__>
 #define AMAL_CONSTRUCT_SIMD \
-    typename V = typename simd_type::value_type, std::enable_if_t<detail::is_simd_enabled_v<V>, int> = 0
+    typename V = typename simd_type::value_type, acul::enable_if_t<detail::is_simd_enabled_v<V>, int> = 0
 #define AMAL_CONSTRUCT_NOSIMD \
-    typename V = typename simd_type::value_type, std::enable_if_t<!detail::is_simd_enabled_v<V>, int> = 0
+    typename V = typename simd_type::value_type, acul::enable_if_t<!detail::is_simd_enabled_v<V>, int> = 0
 
     typedef unsigned int uint;
 } // namespace amal
