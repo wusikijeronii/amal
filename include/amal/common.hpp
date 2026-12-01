@@ -1,9 +1,10 @@
 #pragma once
 
-#include <acul/type_traits.hpp>
 #include <acul/algorithm.hpp>
 #include <acul/math.hpp>
+#include <acul/type_traits.hpp>
 #include "vector.hpp"
+
 #ifdef AMAL_SIMD_ENABLE
     #include "detail/simd/common.hpp"
 #endif
@@ -24,7 +25,7 @@ namespace amal
     template <length_t N, typename T, bool aligned>
     inline constexpr AMAL_VEC_VAL_NOSIMD abs(AMAL_NVEC(N) const &v)
     {
-        if constexpr (is_floating_point_v<T>) return detail::create_by_call(v, acul::math::fabs);
+        if constexpr (is_floating_point_v<T>) return detail::create_by_call(v, acul::math::abs);
         else return detail::create_by_call(v, acul::math::abs);
     }
 
@@ -63,7 +64,7 @@ namespace amal
 
     template <length_t N, typename T, typename U, bool aligned>
     inline constexpr acul::enable_if_t<is_arithmetic_v<U>, AMAL_VEC_SELF> mix(AMAL_VEC_SELF const &x,
-                                                                             AMAL_VEC_SELF const &y, U a)
+                                                                              AMAL_VEC_SELF const &y, U a)
     {
         if constexpr (acul::is_same_v<U, bool>) return a ? y : x;
         return mix(x, y, AMAL_VEC_SELF(a));
