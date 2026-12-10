@@ -1,6 +1,6 @@
 #pragma once
 
-#include <acul/math.hpp>
+#include "../../trigonometric.hpp"
 #include "../type_info.hpp"
 #include "geometric.hpp"
 
@@ -322,8 +322,8 @@ namespace amal::detail
 
     inline void rotate(__m128_u const (&m)[4], float angle, __m128_u const &axis4, __m128_u (&out)[4])
     {
-        float c = cosf(angle);
-        float s = sinf(angle);
+        float c = cos(angle);
+        float s = sin(angle);
 
         __m128 one = _mm_set1_ps(1.0f);
         __m128 vc = _mm_set1_ps(c);

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cassert>
+#include <acul/assert.hpp>
 #include <amal/detail/fwd/vector.hpp>
 
 namespace amal
@@ -56,13 +56,13 @@ namespace amal
 
         [[nodiscard]] constexpr T &operator[](length_t i)
         {
-            assert(i < {{N}});
+            ACUL_ASSERT(i < {{N}});
             return data[i];
         }
 
         [[nodiscard]] constexpr T const &operator[](length_t i) const
         {
-            assert(i < {{N}});
+            ACUL_ASSERT(i < {{N}});
             return data[i];
         }
 

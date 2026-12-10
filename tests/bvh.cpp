@@ -3,8 +3,6 @@
 #include <acul/algorithm.hpp>
 #include <acul/vector.hpp>
 #include <amal/trees/bvh.hpp>
-#include <cassert>
-#include <vector>
 
 void test_bvh()
 {
@@ -13,16 +11,16 @@ void test_bvh()
     auto box = [](float x) { return amal::bvh_bounds{{x, 0.f, 0.f}, {x + 1.f, 1.f, 1.f}}; };
     const auto coarse = box(-4.f);
     tree.set_root_bounds(coarse);
-    assert(tree.bounds()->min == coarse.min && tree.bounds()->max == coarse.max);
-    tree.query([](const auto &) { return true; }, [](auto) { assert(false); });
+    ACUL_ASSERT(tree.bounds()->min == coarse.min && tree.bounds()->max == coarse.max);
+    tree.query([](const auto &) { return true; }, [](auto) { ACUL_ASSERT(false); });
     for (u32 i = 0; i < 153; ++i) primitives.push_back({box(float((i * 31) % 17)), i * 3 + 5});
     auto check = [&] {
-        assert((tree.bounds() == nullptr) == primitives.empty());
+        ACUL_ASSERT((tree.bounds() == nullptr) == primitives.empty());
         if (const auto *root = tree.bounds())
         {
             auto expected = primitives.front().bounds;
             for (const auto &p : primitives) expected.include(p.bounds);
-            assert(expected.min == root->min && expected.max == root->max);
+            ACUL_ASSERT(expected.min == root->min && expected.max == root->max);
         }
         for (int x = -2; x < 35; ++x)
         {
@@ -35,11 +33,11 @@ void test_bvh()
             tree.query(intersects, [&](u32 id) { actual.push_back(id); });
             acul::sort(actual.begin(), actual.end());
             acul::sort(expected.begin(), expected.end());
-            assert(actual == expected);
+            ACUL_ASSERT(actual == expected);
         }
     };
     [[maybe_unused]] const bool built = tree.build(primitives);
-    assert(built);
+    ACUL_ASSERT(built);
     check();
     tree.set_root_bounds(coarse);
     tree.refit_root();
@@ -56,13 +54,13 @@ void test_bvh()
         p.bounds = box(33.f);
         return p.bounds;
     });
-    assert(reads == slots.size());
+    ACUL_ASSERT(reads == slots.size());
     check();
 
     // Identical root extents, but leaves that once held neighbors now span the scene.
     for (size_t i = 0; i < primitives.size(); ++i) primitives[i].bounds = box(float(i));
     const bool rebuilt = tree.build(primitives);
-    assert(rebuilt);
+    ACUL_ASSERT(rebuilt);
 
     tree.refit([&](u32 id) {
         const size_t i = (id - 5) / 3;
@@ -85,9 +83,9 @@ void test_bvh()
     {
         primitives.push_back({box(float(i % 32)), 2000 + i});
         handles.push_back(tree.insert(primitives.back()));
-        assert(handles.back() != amal::bvh::invalid);
+        ACUL_ASSERT(handles.back() != amal::bvh::invalid);
     }
-    for (size_t i = 0; i < handles.size(); ++i) assert(tree.at(handles[i]).id == primitives[i].id);
+    for (size_t i = 0; i < handles.size(); ++i) ACUL_ASSERT(tree.at(handles[i]).id == primitives[i].id);
     check();
     while (!handles.empty())
     {
@@ -98,10 +96,10 @@ void test_bvh()
     check();
     primitives.push_back({box(4), 76});
     const auto slot = tree.insert(primitives.front());
-    assert(tree.at(slot).id == 76);
+    ACUL_ASSERT(tree.at(slot).id == 76);
     check();
     primitives.clear();
     [[maybe_unused]] const bool cleared = tree.build(primitives);
-    assert(cleared);
+    ACUL_ASSERT(cleared);
     check();
 }

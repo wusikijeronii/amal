@@ -1,6 +1,6 @@
 #pragma once
 
-#include <acul/math.hpp>
+#include <acul/math/exponential.hpp>
 #include "vector.hpp"
 #ifdef AMAL_SIMD_ENABLE
     #include "detail/simd/exponential.hpp"

@@ -1,10 +1,9 @@
 #pragma once
 
 #include <acul/limits.hpp>
-#include <acul/math.hpp>
-#include <cstdint>
-#include <cstring>
-
+#include <acul/math/common.hpp>
+#include <acul/math/exponential.hpp>
+#include <acul/cstring.hpp>
 #if defined(__F16C__)
     #include <immintrin.h>
 #endif
@@ -50,7 +49,7 @@ namespace amal::detail
 #else
         static_assert(sizeof(float) == sizeof(uint32_t), "float must be 32-bit IEEE 754");
         uint32_t fbits;
-        memcpy(&fbits, &value, sizeof(float));
+        acul::memcpy(&fbits, &value, sizeof(float));
 
         unsigned int sign = (fbits >> 16) & 0x8000;
         fbits &= 0x7FFFFFFF;
@@ -100,7 +99,7 @@ namespace amal::detail
         else fbits = sign | ((exp_h + 112) << 23) | (mant_h << 13);
 
         float out;
-        memcpy(&out, &fbits, sizeof(out));
+        acul::memcpy(&out, &fbits, sizeof(out));
         return out;
 #endif
     }

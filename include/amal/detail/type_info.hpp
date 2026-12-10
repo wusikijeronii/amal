@@ -1,7 +1,6 @@
 #pragma once
 
 #include <acul/type_traits.hpp>
-#include <cstring>
 #if defined(__SSE2__)
     #include <emmintrin.h>
     #include <xmmintrin.h>

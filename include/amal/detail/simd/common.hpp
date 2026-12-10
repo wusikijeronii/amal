@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstdint>
 #include "../type_info.hpp"
 #include "compat.hpp"
 #if defined(__SSE2__)

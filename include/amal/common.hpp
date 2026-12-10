@@ -1,7 +1,8 @@
 #pragma once
 
 #include <acul/algorithm.hpp>
-#include <acul/math.hpp>
+#include <acul/math/common.hpp>
+#include <acul/math/exponential.hpp>
 #include <acul/type_traits.hpp>
 #include "vector.hpp"
 
@@ -13,7 +14,6 @@
 namespace amal
 {
     using acul::math::abs;
-    using acul::math::isfinite;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
     inline AMAL_VEC_VAL_SIMD abs(AMAL_VEC_SELF const &v)
@@ -136,6 +136,9 @@ namespace amal
         return detail::create_by_call(v, acul::math::round);
     }
 
+    using acul::math::llround;
+    using acul::math::lround;
+
     using acul::math::ceil;
 #ifdef AMAL_SIMD_ENABLE
     template <length_t N, typename T, bool aligned>
@@ -174,6 +177,13 @@ namespace amal
         return v - floor(v);
     }
 
+    using acul::math::fmod;
+    template <length_t N, typename T, bool aligned>
+    inline AMAL_VEC_SELF fmod(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
+    {
+        return detail::create_by_call(x, y, acul::math::fmod);
+    }
+
     template <length_t N, typename T, typename U, bool aligned>
     inline acul::enable_if_t<is_arithmetic_v<U>, AMAL_VEC_SELF> mod(AMAL_VEC_SELF const &x, U scalar)
     {
@@ -185,6 +195,20 @@ namespace amal
     inline AMAL_VEC_SELF modf(AMAL_VEC_SELF const &x, AMAL_VEC_SELF &i)
     {
         return detail::create_by_call(x, i, acul::math::modf);
+    }
+
+    using acul::math::remainder;
+    template <length_t N, typename T, bool aligned>
+    inline AMAL_VEC_SELF remainder(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
+    {
+        return detail::create_by_call(x, y, acul::math::remainder);
+    }
+
+    using acul::math::hypot;
+    template <length_t N, typename T, bool aligned>
+    inline AMAL_VEC_SELF hypot(AMAL_VEC_SELF const &x, AMAL_VEC_SELF const &y)
+    {
+        return detail::create_by_call(x, y, acul::math::hypot);
     }
 
     using acul::math::fma;
@@ -359,6 +383,15 @@ namespace amal
     {
         AMAL_BVEC r(0);
         for (length_t l = 0; l < v.length(); ++l) r[l] = acul::math::isnan(v[l]);
+        return r;
+    }
+
+    using acul::math::isfinite;
+    template <length_t N, typename T, bool aligned>
+    inline AMAL_BVEC isfinite(AMAL_VEC_SELF const &v)
+    {
+        AMAL_BVEC r(0);
+        for (length_t l = 0; l < v.length(); ++l) r[l] = acul::math::isfinite(v[l]);
         return r;
     }
 

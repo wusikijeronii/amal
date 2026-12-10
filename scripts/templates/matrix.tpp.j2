@@ -1,11 +1,11 @@
 #pragma once
 
+#include <acul/assert.hpp>
 #include <amal/detail/fwd/matrix.hpp>
 #include <amal/detail/vec{{ C }}.hpp>
 {% if C != R %}
 #include <amal/detail/vec{{ R }}.hpp>
 {% endif %}
-#include <cassert>
 
 namespace amal
 {
@@ -22,12 +22,12 @@ namespace amal
         static constexpr length_t length() { return {{C}}; }
         constexpr column_type &operator[](length_t i) noexcept
         {
-            assert(i < {{C}});
+            ACUL_ASSERT(i < {{C}});
             return data[i];
         }
         constexpr column_type const &operator[](length_t i) const noexcept
         {
-            assert(i < {{C}});
+            ACUL_ASSERT(i < {{C}});
             return data[i];
         }
 

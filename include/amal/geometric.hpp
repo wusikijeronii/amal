@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstdio>
 #include "exponential.hpp"
 #include "vector.hpp"
 #ifdef AMAL_SIMD_ENABLE

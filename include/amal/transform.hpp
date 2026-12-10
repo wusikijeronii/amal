@@ -396,7 +396,7 @@ namespace amal
     template <typename T>
     inline AMAL_CONSTEXPR mat4 perspective_rh_zo(T fovy, T aspect, T z_near, T z_far)
     {
-        assert(abs(aspect - acul::numeric_limits<T>::epsilon()) > static_cast<T>(0));
+        ACUL_ASSERT(abs(aspect - acul::numeric_limits<T>::epsilon()) > static_cast<T>(0));
         T const tan_half_fovy = tan(fovy / static_cast<T>(2));
 
         mat4 r(static_cast<T>(0));
@@ -411,7 +411,7 @@ namespace amal
     template <typename T>
     inline AMAL_CONSTEXPR mat4 perspective_rh_no(T fovy, T aspect, T z_near, T z_far)
     {
-        assert(abs(aspect - acul::numeric_limits<T>::epsilon()) > static_cast<T>(0));
+        ACUL_ASSERT(abs(aspect - acul::numeric_limits<T>::epsilon()) > static_cast<T>(0));
         T const tan_half_fovy = tan(fovy / static_cast<T>(2));
 
         mat4 r(static_cast<T>(0));
@@ -426,7 +426,7 @@ namespace amal
     template <typename T>
     inline AMAL_CONSTEXPR mat4 perspective_lh_zo(T fovy, T aspect, T z_near, T z_far)
     {
-        assert(abs(aspect - acul::numeric_limits<T>::epsilon()) > static_cast<T>(0));
+        ACUL_ASSERT(abs(aspect - acul::numeric_limits<T>::epsilon()) > static_cast<T>(0));
         T const tan_half_fovy = tan(fovy / static_cast<T>(2));
 
         mat4 r(static_cast<T>(0));
@@ -441,7 +441,7 @@ namespace amal
     template <typename T>
     inline AMAL_CONSTEXPR mat4 perspective_lh_no(T fovy, T aspect, T z_near, T z_far)
     {
-        assert(abs(aspect - acul::numeric_limits<T>::epsilon()) > static_cast<T>(0));
+        ACUL_ASSERT(abs(aspect - acul::numeric_limits<T>::epsilon()) > static_cast<T>(0));
         T const tan_half_fovy = tan(fovy / static_cast<T>(2));
 
         mat4 r(static_cast<T>(0));

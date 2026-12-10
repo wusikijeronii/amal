@@ -1,7 +1,6 @@
 #pragma once
 
 #include <acul/type_traits.hpp>
-#include <acul/math.hpp>
 #include "common.hpp"
 #include "exponential.hpp"
 

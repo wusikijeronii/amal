@@ -1,7 +1,7 @@
 #pragma once
 
 #include <acul/limits.hpp>
-#include <acul/math.hpp>
+#include <acul/math/trigonometric.hpp>
 #include "vector.hpp"
 
 namespace amal

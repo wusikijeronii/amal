@@ -1,5 +1,4 @@
 #include <amal/euler_angles.hpp>
-#include <cstdio>
 
 using namespace amal;
 
@@ -23,7 +22,7 @@ void test_euler_angles()
             {
                 float a = m1[c][r];
                 float b = m2[c][r];
-                assert(abs(a - b) < 1e-4f);
+                ACUL_ASSERT(amal::abs(a - b) < 1e-4f);
             }
         }
 
@@ -46,7 +45,7 @@ void test_euler_angles()
             {
                 float a = m1[c][r];
                 float b = m2[c][r];
-                assert(abs(a - b) < 1e-4f);
+                ACUL_ASSERT(amal::abs(a - b) < 1e-4f);
             }
         }
 

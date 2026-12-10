@@ -1,8 +1,9 @@
 #pragma once
 
 #include <acul/limits.hpp>
+#include <acul/math/gamma.hpp>
+#include <acul/math/trigonometric.hpp>
 #include <acul/type_traits.hpp>
-#include <acul/math.hpp>
 #include "detail/half.hpp"
 
 namespace amal
@@ -15,9 +16,9 @@ namespace amal
 
         constexpr explicit half(detail::uint16 rhs) : data(rhs) {}
 
-        template <
-            class T,
-            acul::enable_if_t<acul::is_arithmetic_v<T> && !acul::is_same_v<acul::remove_cv_t<T>, detail::uint16>, int> = 0>
+        template <class T,
+                  acul::enable_if_t<acul::is_arithmetic_v<T> && !acul::is_same_v<acul::remove_cv_t<T>, detail::uint16>,
+                                    int> = 0>
         constexpr half(T v) noexcept : data(static_cast<detail::uint16>(detail::float_to_half(static_cast<float>(v))))
         {
         }
@@ -195,7 +196,10 @@ namespace amal
     inline constexpr half log1p(half arg) { return half(acul::math::log1p(static_cast<float>(arg))); }
     inline constexpr half sqrt(half arg) { return half(acul::math::sqrt(static_cast<float>(arg))); }
     inline constexpr half cbrt(half arg) { return half(acul::math::cbrt(static_cast<float>(arg))); }
-    inline constexpr half pow(half x, half y) { return half(acul::math::pow(static_cast<float>(x), static_cast<float>(y))); }
+    inline constexpr half pow(half x, half y)
+    {
+        return half(acul::math::pow(static_cast<float>(x), static_cast<float>(y)));
+    }
     inline constexpr half sin(half arg) { return half(acul::math::sin(static_cast<float>(arg))); }
     inline constexpr half cos(half arg) { return half(acul::math::cos(static_cast<float>(arg))); }
     inline constexpr half tan(half arg) { return half(acul::math::tan(static_cast<float>(arg))); }
