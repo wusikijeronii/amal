@@ -7,7 +7,7 @@ endif()
 project(amal
     VERSION 0.0.1
     LANGUAGES CXX C
-    DESCRIPTION "App3d Math Library")
+    DESCRIPTION "Application Math Library")
 
 if(NOT DEFINED ACBT_LOADED)
     include(cmake/utils.cmake)

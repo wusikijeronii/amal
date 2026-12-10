@@ -1,6 +1,6 @@
-# App3D Math Library
+# Application Math Library
 
-**Amal** is a C++ header-only math library, developed as part of the App3D project. It is designed specifically for high-performance real-time applications, such as 3D rendering and interactive tools.
+**Amal** is a C++ header-only math library. It is designed specifically for high-performance real-time applications, such as 3D rendering and interactive tools.
 
 > [!NOTE]
 > Amal is not a general-purpose or scientific math library.
@@ -17,8 +17,8 @@ The amal is not a fully constexpr-ready library by default settings in accordanc
 - Half-precision arithmetic is not IEEE 754-compliant
 
 ## Dependencies:
-- [acbt](https://repos.wusikijeronii.me/app3d/acbt)
-- [acul](https://repos.wusikijeronii.me/app3d/acul)
+- [acbt](https://repos.wusikijeronii.me/acbt)
+- [acul](https://repos.wusikijeronii.me/acul)
 - [jinja2 Python Package](https://pypi.org/project/Jinja2/)
 
 ## Building
