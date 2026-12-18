@@ -3,6 +3,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/tests)
 
 set(TEST_LIBRARIES amal)
 add_test_files(amal bvh bvh.cpp)
+add_test_files(amal kd kd.cpp)
 add_test_files(amal common common.cpp)
 add_test_files(amal compare compare.cpp)
 add_test_files(amal euler_angles euler_angles.cpp)

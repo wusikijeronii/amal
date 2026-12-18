@@ -5,9 +5,9 @@
 namespace amal
 {
 #ifdef AMAL_FORCE_ALIGNED_TYPES
-    template <length_t N, typename T = AMAL_FLOAT_TYPE, bool Aligned = true>
+    template <length_t N, typename T = AMAL_FLOAT_TYPE, bool Aligned = true, typename Point = void>
 #else
-    template <length_t N, typename T = AMAL_FLOAT_TYPE, bool Aligned = (N == 4)>
+    template <length_t N, typename T = AMAL_FLOAT_TYPE, bool Aligned = (N == 4), typename Point = void>
 #endif
     class kd;
 
